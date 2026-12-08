@@ -2,28 +2,47 @@
 <html lang="ru">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f5f4ed">
-  <meta name="description" content="Первые шаги с ENVY AI: подготовка доступа, вики, задания в веб-платформе, учебный файл, знакомство с навыками и бот Битрикс24 в финале.">
-  <title>Первые шаги с ENVY AI — ЭННЕРА</title>
+  <meta name="description" content="Проверьте доступ к Битрикс24, ENVY AI и своему агенту. После проверки перейдите в вики с инструкциями.">
+  <title>Проверка доступа к ENVY AI — ЭННЕРА</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%231d6259'/%3E%3Cpath d='M17 20h30v7H25v10h22v7H17z' fill='%23e3edbf'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="styles.css?v=5">
-  <script defer src="content.js?v=5"></script>
-  <script defer src="app.js?v=5"></script>
+  <link rel="stylesheet" href="styles.css?v=6">
+  <script defer src="app.js?v=6"></script>
 </head>
 <body>
-  <a class="skip" href="#main">Перейти к материалу</a>
-  <header class="site-header">
-    <a class="brand" href="#" data-action="home" aria-label="ЭННЕРА — начало практикума"><span class="brand-mark" aria-hidden="true">э</span><span>ЭННЕРА<small>учебная практика</small></span></a>
-    <nav class="header-right" aria-label="Ссылки на систему"><a class="external-link" href="https://wiki.my-jarvis.ru/" target="_blank" rel="noopener noreferrer">Вики <span aria-hidden="true">↗</span><span class="sr-only"> в новой вкладке</span></a><a class="external-link" href="https://nvai.ennera.ru/" target="_blank" rel="noopener noreferrer">ENVY AI <span aria-hidden="true">↗</span><span class="sr-only"> в новой вкладке</span></a></nav>
-  </header>
-  <div id="storage-warning" class="storage-warning" role="status" hidden>Браузер не позволяет сохранить прогресс. Сейчас всё работает, но после закрытия страницы потребуется начать заново.</div>
-  <div id="app"></div>
-  <div id="announcer" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
-  <footer class="site-footer">
-    <span>ЭННЕРА · Первые шаги с ENVY AI</span>
-    <details><summary>Об учебном материале</summary><p>Практикум для сотрудников ЭННЕРЫ с опорой на <a href="https://wiki.my-jarvis.ru/" target="_blank" rel="noopener noreferrer">вики ENVY AI ↗</a>. В каждом шаге есть ссылки на инструкции системы. Доступные функции зависят от настроек агента и ваших прав.</p><p>Прогресс анонимно хранится только в этом браузере. Сайт не получает ваши диалоги, не проверяет ответы агента автоматически и не отправляет результат руководителю. Для упражнений используйте учебные данные.</p></details>
-  </footer>
-  <noscript><div class="noscript">Для практикума нужен JavaScript. Включите его в настройках браузера и обновите страницу.</div></noscript>
+  <main>
+    <header>
+      <div class="brand"><span class="brand-mark" aria-hidden="true">э</span>ЭННЕРА</div>
+      <h1>Проверка доступа к ENVY&nbsp;AI</h1>
+      <p>Откройте ссылки на рабочем компьютере. После каждой проверки вернитесь сюда и поставьте галочку. Когда отметите все три пункта, появится ссылка на вики.</p>
+    </header>
+
+    <ol class="checks">
+      <li>
+        <a href="https://bitrix-dev.ennera.ru/" target="_blank" rel="noopener noreferrer">Открыть Битрикс24 <span aria-hidden="true">↗</span></a>
+        <p>Войдите под своей рабочей учётной записью.</p>
+        <label><input id="bitrix-login" type="checkbox"> В профиле указано моё имя</label>
+      </li>
+      <li>
+        <a href="https://nvai.ennera.ru/" target="_blank" rel="noopener noreferrer">Открыть ENVY AI <span aria-hidden="true">↗</span></a>
+        <p>Если видите страницу входа, выберите вход через Битрикс24.</p>
+        <label><input id="envy-login" type="checkbox"> Я вошёл в ENVY AI через Битрикс24</label>
+      </li>
+      <li>
+        <a href="https://nvai.ennera.ru/admin/chat" target="_blank" rel="noopener noreferrer">Открыть чаты ENVY AI <span aria-hidden="true">↗</span></a>
+        <p>Выберите своего агента («ИИ помощник» или имя, которое дал администратор). Напишите «Привет» и дождитесь ответа.</p>
+        <label><input id="envy-chat" type="checkbox"> Мой агент ответил в чате</label>
+      </li>
+    </ol>
+
+    <div aria-live="polite">
+      <div class="wiki">
+        <p>Инструкции и руководства по работе с ENVY AI собраны в вики.</p>
+        <a href="https://wiki.my-jarvis.ru/" target="_blank" rel="noopener noreferrer">Перейти в вики <span aria-hidden="true">↗</span></a>
+      </div>
+    </div>
+    <footer>Если что-то не работает, обратитесь к администратору системы.</footer>
+  </main>
 </body>
 </html>
