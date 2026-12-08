@@ -7,8 +7,6 @@
     street:'<path d="M7 21l3-17m4 0 3 17m-5-3v2m0-7v2m0-7v2"/>',
     passenger:'<rect x="4" y="4" width="16" height="14" rx="3"/><path d="M4 10h16M8 18l-2 3m10-3 2 3M8 14h1m6 0h1"/>',
     driver:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2"/><path d="m4.5 10 5.5 2m4 0 5.5-2M12 14v6"/>',
-    eye:'<path d="M2 12s4-6.5 10-6.5S22 12 22 12s-4 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.6"/>',
-    breath:'<path d="M2 8h11c4 0 4-5.8.4-5.8M3 12h15c4.7 0 4.7 6.4.4 6.4M2 16h8c3.5 0 3.5 5.2.3 5.2"/>',
     back:'<path d="m14 5-7 7 7 7"/>', pause:'<path d="M9 5v14m6-14v14"/>', exit:'<path d="M9 5H5v14h4m2-7h9m-4-4 4 4-4 4"/>'
   };
   const svg = name => '<svg viewBox="0 0 24 24" aria-hidden="true">'+symbols[name]+'</svg>';
@@ -42,10 +40,11 @@
     if(h&&h.key===token&&sequence[h.idx]){index=h.idx;state=sequence[index];render()}
     else {reset(h?.key?'home':initialPage())}
   });
+  const exercises=['sound','hands','thought','support'];
   const phase = page => {
     if(['place','driving'].includes(page))return [1,'Обстановка'];
-    if(['concern','health'].includes(page))return [2,'Самочувствие'];
-    if(['choices','street','objects','objectsMore','breath','check','better','same','worse'].includes(page))return [3,'Твой шаг'];
+    if(['choices','street'].includes(page))return [2,'Твой выбор'];
+    if(exercises.includes(page)||page==='after'||page==='worse')return [3,'Твой шаг'];
     return null;
   };
   function progress(page){
@@ -59,22 +58,13 @@
       case 'place':
         panelActions=actions(c.choices.slice(0,4).map((text,i)=>option(text,['home-place','street-place','passenger-place','driver-place'][i],['home','street','passenger','driver'][i])),'options')+actions([btn(c.choices[4],'skip-place','text-button')]);break;
       case 'driving':panelActions=actions([btn(c.primary,'parked','main-button')]);break;
-      case 'concern':panelActions=actions(c.choices.map((t,i)=>option(t,['health','familiar','unclear'][i])));break;
-      case 'health':panelActions=actions([btn(c.choices[0],'choices','main-button'),btn(c.choices[1],'help','text-button')]);break;
-      case 'choices':{
-        const opts=[option(c.options[0],'objects','eye',c.objectsHint),option(c.options[1],'breath','breath',c.breathHint)];
-        if(['street','passenger','parked'].includes(state.place))opts.reverse();
-        panelActions=actions(opts,'options choices');break;
-      }
+      case 'choices':panelActions=actions(c.options.map((label,i)=>option(label,exercises[i])));break;
       case 'street':panelActions=actions([btn(c.primary,'safe','main-button')]);break;
-      case 'objects':case 'objectsMore':case 'breath':
-        if(page==='breath'&&state.place==='passenger')extra='<p class="small-note">'+c.passenger+'</p>';
-        panelActions=actions([btn(c.primary,page==='objects'?'more':'check','main-button')]);
+      case 'sound':case 'hands':case 'thought':case 'support':
+        panelActions=actions([btn('Дальше','after','main-button')]);
         secondary='<div class="divider-actions">'+btn('Сменить упражнение','switch','text-button')+'</div>';break;
-      case 'check':panelActions=actions(c.choices.map((t,i)=>option(t,['better','same','worse'][i])));break;
-      case 'better':panelActions=actions([btn(c.choices[0],'finish','main-button'),btn(c.choices[1],'pause','text-button')]);break;
-      case 'same':panelActions=actions([btn(c.choices[0],'switch','main-button'),btn(c.choices[1],'pause'),btn(c.choices[2],'finish','text-button')]);break;
-      case 'worse':panelActions=actions([btn(c.choices[0],'switch','main-button'),btn(c.choices[1],'pause'),btn(c.choices[2],'help','text-button')]);break;
+      case 'after':panelActions=actions(c.choices.map((label,i)=>option(label,['switch','pause','finish','worse'][i])));break;
+      case 'worse':panelActions=actions([btn(c.choices[0],'pause','main-button'),btn(c.choices[1],'help'),btn(c.choices[2],'switch','text-button'),btn(c.choices[3],'finish','text-button')]);break;
       case 'pause':
         extra='<div class="pause-img"><img src="wave.webp" alt=""></div>';
         panelActions=actions([btn(c.choices[0],'back','main-button'),btn(c.choices[1],'finish','text-button')]);break;
@@ -97,8 +87,8 @@
     if(page==='home')main.innerHTML=homeMarkup;
     else{
       const noBack=['driving','done','help','about','pause'].includes(page);
-      const canPause=['place','concern','health','choices','street','objects','objectsMore','breath','check'].includes(page);
-      const canFinish=phase(page)&&page!=='driving'&&page!=='same'&&page!=='better';
+      const canPause=['place','choices','street'].includes(page)||exercises.includes(page);
+      const canFinish=canPause;
       const left=noBack?'':tool('Назад','back','back');
       const right=(canPause?tool('Пауза','pause','pause'):'')+(canFinish?tool('Завершить','finish','exit'):'');
       const row=left||right?'<div class="toolrow">'+left+'<div class="tools">'+right+'</div></div>':'';
@@ -116,17 +106,15 @@
       case 'home':reset('home');break;
       case 'start':forward('place',{place:'',exercise:'',streetSafe:false});break;
       case 'home-place':case 'street-place':case 'passenger-place':case 'skip-place':
-        forward('concern',{place:id.split('-')[0],streetSafe:false});break;
+        forward('choices',{place:id.split('-')[0],streetSafe:false});break;
       case 'driver-place':forward('driving',{place:'driver'});break;
-      case 'parked':forward('concern',{place:'parked'});break;
-      case 'familiar':case 'unclear':forward('choices');break;
-      case 'objects':case 'breath':chooseExercise(id);break;
-      case 'more':forward('objectsMore');break;
+      case 'parked':forward('choices',{place:'parked'});break;
+      case 'sound':case 'hands':case 'thought':case 'support':chooseExercise(id);break;
       case 'safe':forward(state.exercise,{streetSafe:true});break;
-      case 'switch':chooseExercise(state.exercise==='objects'?'breath':'objects');break;
+      case 'switch':chooseExercise(exercises[(exercises.indexOf(state.exercise)+1)%exercises.length]);break;
       case 'finish':reset('done');break;
       case 'back':back();break;
-      case 'about':case 'help':case 'health':case 'choices':case 'check':case 'better':case 'same':case 'worse':case 'pause':forward(id);break;
+      case 'about':case 'help':case 'after':case 'worse':case 'pause':forward(id);break;
     }
   }
   document.addEventListener('click',event=>{
