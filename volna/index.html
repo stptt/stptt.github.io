@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f3e8">
+  <meta name="description" content="Браузерное приложение для самоподдержки в момент тревоги. Короткие упражнения в твоём темпе.">
+  <meta name="color-scheme" content="light">
+  <title>Волна · когда тревожно</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="copy.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">К содержанию</a>
+  <header class="top">
+    <div class="wrap bar">
+      <a class="wordmark" href="#home" data-action="home" aria-label="Волна, на главную"><img src="icon.svg" width="46" height="38" alt="">волна</a>
+      <nav aria-label="Главное меню">
+        <button class="nav-plain" type="button" data-action="about">О проекте</button>
+        <button class="help-button" type="button" data-action="help"><span aria-hidden="true">+</span> Срочная помощь</button>
+      </nav>
+    </div>
+  </header>
+  <main id="main" class="wrap" tabindex="-1">
+    <section class="home-grid" aria-labelledby="home-title">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="dot"></span> Самоподдержка</p>
+        <h1 id="home-title">Если сейчас<br><em>тревожно</em></h1>
+        <p class="home-desc">Я рядом. Предложу короткое упражнение, а ты решишь, подходит ли оно тебе сейчас.</p>
+        <button class="main-button" type="button" data-action="start">Мне тревожно <span aria-hidden="true">→</span></button>
+      </div>
+      <figure class="print"><img src="wave.webp" width="880" height="1100" alt="Невысокая зелёная волна в тихом море" fetchpriority="high"></figure>
+    </section>
+  </main>
+  <footer class="wrap foot"><span>Волна · учебное приложение</span><span>Без регистрации</span></footer>
+  <noscript><div class="wrap">Чтобы открыть упражнения, включи JavaScript. В России экстренные службы доступны по номеру 112, скорая помощь по номеру 103.</div></noscript>
+</body>
+</html>
