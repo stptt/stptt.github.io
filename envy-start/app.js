@@ -1,188 +1,231 @@
 (() => {
   'use strict';
-  const C = window.COURSE;
   const app = document.getElementById('app');
-  if (!C || C.version !== '3' || C.routeVersion !== 'office-1' || !Array.isArray(C.lessons) || C.lessons[0]?.id !== 'wiki') {
-    app.innerHTML = '<main id="main" class="intro"><h1>Не удалось загрузить материал</h1><p>Обновите страницу. Если это не помогло, попробуйте открыть сайт позже.</p></main>';
+  const C = window.COURSE;
+  if (C?.lessons?.length !== 10 || C.checks?.length !== 3 || C.lessons[0].id !== 'wiki') {
+    app.innerHTML = '<main>Не удалось загрузить курс. Обновите страницу.</main>';
     return;
   }
-  const KEY = 'ennera-envy-office-v3';
-  const ROUTE_VERSION = 'office-1';
-  const PREP = C.preparation || {};
-  const prepItems = Array.isArray(PREP.items) ? PREP.items : [];
-  const prepConfigured = prepItems.length === 3 && prepItems.every(item => typeof item.id === 'string' && item.id.length > 0) && new Set(prepItems.map(item => item.id)).size === 3;
-  const BITRIX_URL = 'https://office.pik-barier.ru/online/';
-  const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const fresh = () => ({version:C.version,routeVersion:ROUTE_VERSION,view:'preparation',current:0,progress:{},preparation:{},finalPractice:false});
-  let state = fresh();
-  let storageOK = true;
-
-  try {
-    const raw = localStorage.getItem(KEY);
-    if (raw) {
-      const data = JSON.parse(raw);
-      if (data && data.version === C.version && data.routeVersion === ROUTE_VERSION && typeof data.progress === 'object' && data.progress !== null && !Array.isArray(data.progress)) {
-        state.view = ['preparation','lesson','finish'].includes(data.view) ? data.view : 'preparation';
-        state.current = Number.isInteger(data.current) && data.current >= 0 && data.current < C.lessons.length ? data.current : 0;
-        state.finalPractice = data.finalPractice === true;
-        for (const item of prepItems) state.preparation[item.id] = data.preparation?.[item.id] === true;
-        for (const lesson of C.lessons) {
-          const p = data.progress[lesson.id];
-          if (!p || typeof p !== 'object') continue;
-          const selected = Number.isInteger(p.selected) && p.selected >= 0 && p.selected < lesson.question.options.length ? p.selected : null;
-          const attempts = Number.isSafeInteger(p.attempts) && p.attempts >= 0 ? p.attempts : 0;
-          state.progress[lesson.id] = {
-            practice:p.practice === true, correct:p.correct === true && selected === lesson.question.correct && attempts > 0,
-            selected, attempts, firstTry:p.firstTry === true && attempts === 1 && p.correct === true && selected === lesson.question.correct,
-            feedbackShown:p.feedbackShown === true && selected !== null && attempts > 0
-          };
-        }
-
-      }
-    }
-    localStorage.setItem(KEY, JSON.stringify(state));
-  } catch (error) {
-    if (error instanceof SyntaxError) {
-      state = fresh();
-      try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { storageOK = false; }
-    } else storageOK = false;
-  }
-  function progress(lesson) {
-    if (!state.progress[lesson.id]) state.progress[lesson.id] = {practice:false,correct:false,selected:null,attempts:0,firstTry:false,feedbackShown:false};
-    return state.progress[lesson.id];
-  }
-  const wikiDone = () => {
-    const wiki = C.lessons[0];
-    return wiki.id === 'wiki' && progress(wiki).practice && progress(wiki).correct;
+  const { lessons, checks, links } = C;
+  const key = 'ennera-envy-office-v4';
+  const oldKey = 'ennera-envy-office-v3';
+  const fresh = () => ({ page:-1, checks:{}, work:{}, migrated:false });
+  const state = fresh();
+  const ready = () => checks.every(item => state.checks[item.id]);
+  const done = l => state.work[l.id]?.practice && state.work[l.id].answer === l.answer;
+  const limit = () => {
+    if (!ready()) return -1;
+    const i = lessons.findIndex(l => !done(l));
+    return i < 0 ? lessons.length : i;
   };
-  const prepCount = () => prepItems.filter(item => state.preparation[item.id] === true).length;
-  const prepDone = () => prepConfigured && prepCount() === prepItems.length;
-  const canOpenLesson = index => prepDone() && Number.isInteger(index) && index >= 0 && index < C.lessons.length && (index === 0 || wikiDone());
-  const completed = () => wikiDone() ? C.lessons.filter(l => progress(l).practice && progress(l).correct).length : 0;
-  const lessonsDone = () => wikiDone() && completed() === C.lessons.length;
-  const allDone = () => prepDone() && lessonsDone();
-  function enforceRoute() {
-    if (!allDone()) state.finalPractice = false;
-
-    if (!prepDone()) {
-      state.view = 'preparation';
-      return;
-    }
-    if (state.view === 'preparation') return;
-    if (!wikiDone()) {
-      state.current = 0;
-      state.view = 'lesson';
-      return;
-    }
-    if (!canOpenLesson(state.current)) state.current = 0;
-    if (state.view === 'finish' && !lessonsDone()) {
-      state.view = 'lesson';
-      state.current = C.lessons.findIndex(l => !(progress(l).practice && progress(l).correct));
-    }
-  }
-  enforceRoute();
   function save() {
-    if (!storageOK) return;
-    try { localStorage.setItem(KEY, JSON.stringify(state)); }
-    catch { storageOK = false; document.getElementById('storage-warning').hidden = false; }
+    try { localStorage.setItem(key, JSON.stringify(state)); }
+    catch { document.getElementById('warning').hidden = false; }
   }
-  document.getElementById('storage-warning').hidden = storageOK;
-  function announce(message) { document.getElementById('announcer').textContent = message; }
-  const promptBox = (prompt, label = 'Запрос для агента', id = 'lesson-prompt') => prompt ? `<div class="prompt-box"><div class="prompt-head"><span>${esc(label)}</span><button class="copy-button" data-copy="${id}">Скопировать</button></div><pre id="${id}" tabindex="0">${esc(prompt)}</pre></div>` : '';
-  const checkList = items => `<ul class="checklist">${(items || []).map(item => `<li>${esc(item)}</li>`).join('')}</ul>`;
-  const linksHTML = links => (links || []).filter(link => /^https:\/\//.test(link.url)).map(link => `<a class="external-link" href="${esc(link.url)}" target="_blank" rel="noopener noreferrer">${esc(link.label)} ↗<span class="sr-only"> в новой вкладке</span></a>`).join('');
-  const attachmentHTML = lesson => lesson.attachment ? `<div class="attachment"><button class="button secondary" data-action="attachment">Скачать учебный файл ↓</button><span class="small muted">${esc(lesson.attachment.name)} · TXT</span></div>` : '';
-  function downloadText(text, name) {
-    const url = URL.createObjectURL(new Blob(['\ufeff' + text], {type:'text/plain;charset=utf-8'}));
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = name.replace(/[\\/]/g, '_');
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  function restore() {
+    try {
+      const current = localStorage.getItem(key);
+      const data = JSON.parse(current ?? localStorage.getItem(oldKey) ?? 'null');
+      if (!data) return;
+      if (!current && (data.version !== '3' || data.routeVersion !== 'office-1')) return;
+      const previous = current ? data.checks : data.preparation;
+      for (const item of checks) state.checks[item.id] = previous?.[item.id] === true;
+      if (!current) {
+        state.migrated = Object.values(data.progress || {}).some(p => p?.practice || p?.correct);
+        save();
+        return;
+      }
+      state.migrated = data.migrated === true;
+      for (const l of lessons) {
+        const part = data.work?.[l.id];
+        if (!part) continue;
+        state.work[l.id] = { practice:part.practice === true,
+          answer:Number.isInteger(part.answer) && l.options[part.answer] ? part.answer : null };
+      }
+      if (Number.isInteger(data.page)) state.page = Math.max(-1, Math.min(data.page, limit()));
+    } catch { document.getElementById('warning').hidden = false; }
   }
-  function sidebar() {
-    const n = completed();
-    return `<aside class="sidebar" aria-label="Программа практикума"><div class="sidebar-title">Ваш маршрут</div><button class="prep-nav" data-action="preparation" ${state.view==='preparation'?'aria-current="step"':''}><span>Подготовка к работе</span><span class="prep-nav-count">${prepDone()?'✓':`${prepCount()}/${prepItems.length}`}</span></button><div class="progress-label"><span id="progress-text">Пройдено ${n} из ${C.lessons.length} шагов</span><span id="progress-percent">${Math.round(n/C.lessons.length*100)}%</span></div><div class="progress" role="progressbar" aria-label="Пройденные шаги" aria-valuemin="0" aria-valuemax="${C.lessons.length}" aria-valuenow="${n}"><span style="width:${n/C.lessons.length*100}%"></span></div><ol class="roadmap">${C.lessons.map((l,i) => {
-      const p=progress(l); const allowed=canOpenLesson(i); const done=p.practice&&p.correct;
-      return `<li><button class="nav-step ${done?'complete':''}" data-lesson="${i}" ${allowed?'':'disabled'} ${state.view==='lesson'&&state.current===i?'aria-current="step"':''} aria-label="Шаг ${i+1}. ${esc(l.shortTitle || l.title)}${done?'. Пройден':''}${allowed?'':(!prepDone()?'. Сначала завершите подготовку':'. Сначала завершите шаг о вики')}"><span class="nav-number" aria-hidden="true">${done?'✓':String(i+1).padStart(2,'0')}</span><span class="nav-name">${esc(l.shortTitle || l.title)}</span></button></li>`;
-    }).join('')}<li><button class="nav-step" data-action="finish" ${state.view==='finish'?'aria-current="step"':''} ${allDone()?'':'disabled'} aria-label="Финал в Битрикс24${allDone()?'':'. Откроется после подготовки и пяти шагов'}"><span class="nav-number" aria-hidden="true">↗</span><span class="nav-name">Финал в Битрикс24</span></button></li></ol><p class="route-note">${!prepDone()?'Отметьте три пункта подготовки. Затем откроется первый учебный шаг — вики.':!wikiDone()?'Первый учебный шаг — вики. После него откроются задания в веб-платформе.':'Поручения шагов 2–5 выполняйте в веб-чате ENVY AI. В финале откройте приложение и бота в Битрикс24.'}</p><div class="sidebar-bottom"><p>${storageOK?'Прогресс сохранится в этом браузере.':'Сохранение в браузере отключено.'}</p><button class="text-button" data-action="home">К началу курса</button></div></aside>`;
+  restore();
+
+  const shapes = {
+    check:'M5 12l4 4L19 6', next:'M4 12h16m-7-7 7 7-7 7', back:'M20 12H4m7-7-7 7 7 7',
+    out:'M6 18 18 6M6 6h12v12', menu:'M3 5h18M3 12h18M3 19h18',
+    copy:'M9 9h12v12H9zM15 5V3H3v12h2', down:'M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5',
+    book:'M12 6Q8 3 2 5v15q6-2 10 1 4-3 10-1V5q-6-2-10 1v15',
+    clock:'M12 3a9 9 0 1 0 .01 0M12 7v5l3 2', print:'M6 8V3h12v5M6 17H2V8h20v9h-4M6 14h12v7H6z',
+    flag:'M5 21V4q4-3 8 0t7 0v10q-4 3-8 0t-7 0',
+    home:'M20 12a8 8 0 1 1-4-7M8 11l4 4 9-10',
+    list:'M9 5h12M9 12h12M9 19h12M3 5h1M3 12h1M3 19h1'
+  };
+  const icon = name => `<svg aria-hidden="true" viewBox="0 0 24 24"><path d="${shapes[name]}"/></svg>`;
+  const link = (url, label, cls='') => `<a class="${cls}" target="_blank" rel="noopener noreferrer" href="${url}">${label}${icon('out')}</a>`;
+  const open = (id, label, cls) => link(links[id][1], label || links[id][0], cls);
+  const wikiUrl = (id,n) => `https://wiki.my-jarvis.ru/guide/${id}?audience=user#${id}--s${n}`;
+  const count = () => lessons.filter(done).length;
+  const brand = `<div class="brand"><b>E</b><div>ENVY AI<small>Курс для сотрудников</small></div></div>`;
+  function navigation() {
+    function item(i, name, complete) {
+      const current = state.page === i;
+      const mark = i < 0 ? icon('home') : i === lessons.length ? icon('flag') : i+1;
+      return `<button class="navItem${complete?' passed':''}" data-go="${i}"
+        ${current?'aria-current="page"':''} ${i>limit()?'disabled':''}>
+        <span class="index">${mark}</span>${name}${complete?'<span class="tick" aria-label="Пройдено">'+icon('check')+'</span>':''}</button>`;
+    }
+    return `${brand}
+      <div class="switch"><span>${icon('list')}Курс</span>${open('wiki','Вики')}</div>
+      <div class="progress"><div>Пройдено уроков <b>${count()} из ${lessons.length}</b></div>
+        <progress max="${lessons.length}" value="${count()}" aria-label="Пройдено уроков"></progress></div>
+      <nav aria-label="Программа курса">
+        ${item(-1,'Проверка доступа',ready())}
+        ${lessons.map((l,i) => (l.group !== lessons[i-1]?.group ? `<h3>${l.group}</h3>` : '') + item(i,l.name,done(l))).join('')}
+        ${item(lessons.length,'Итоги курса',count()===lessons.length)}
+      </nav>`;
   }
-  function preparationHTML() {
-    return `<article class="lesson preparation"><div class="lesson-meta"><span>Вводный курс · 20–25 минут</span><span class="pill">3 проверки</span></div><h1 tabindex="-1">${esc(PREP.title)}</h1><p class="lesson-lead">${esc(PREP.lead)}</p>${PREP.note?`<div class="key-note"><p>${esc(PREP.note)}</p></div>`:''}${prepConfigured?`<ol class="preparation-list">${prepItems.map((item,i)=>`<li class="preparation-card"><div class="preparation-heading"><span class="prep-number" aria-hidden="true">${i+1}</span><h2>${esc(item.title)}</h2></div><p>${esc(item.text)}</p>${item.link?`<div class="resource-links">${linksHTML([item.link])}</div>`:''}<label class="done-label"><input type="checkbox" data-prep="${esc(item.id)}" id="prep-${esc(item.id)}" ${state.preparation[item.id]===true?'checked':''}><span>${esc(item.checkLabel)}</span></label></li>`).join('')}</ol>`:'<p class="key-note">Не удалось загрузить пункты подготовки. Обновите страницу или обратитесь к администратору системы.</p>'}<div class="preparation-finish"><p id="prep-status" class="prep-status" role="status">${prepDone()?'Подготовка завершена. Можно переходить к вики.':`Отмечено ${prepCount()} из ${prepItems.length} пунктов`}</p><button class="button primary" id="prep-continue" data-action="prep-next" ${prepDone()?'':'disabled'}>Перейти к шагу 1: вики <span aria-hidden="true">→</span></button><p class="small muted">Галочки — ваша отметка о выполнении. Этот сайт не проверяет вход и ответы агента автоматически.</p></div><div class="preparation-help"><strong>Если что-то не работает</strong><p>${esc(PREP.helpText)}</p></div></article>`;
+  function toc(sections) {
+    return `<aside><strong>${state.page<0?'Перед началом':'В этом уроке'}</strong>
+      ${sections.map(([id,text])=>`<a href="#${id}">${text}</a>`).join('')}
+      <div>${open('wiki','Вики ENVY AI')}${open('web','Чат ENVY AI')}</div></aside>`;
   }
-  function updatePreparationControls() {
-    document.getElementById('prep-continue').disabled = !prepDone();
-    document.getElementById('prep-status').textContent = prepDone() ? 'Подготовка завершена. Можно переходить к вики.' : `Отмечено ${prepCount()} из ${prepItems.length} пунктов`;
-    const sidebarElement = app.querySelector('.sidebar');
-    if (sidebarElement) sidebarElement.outerHTML = sidebar();
+  const forward = (page,text,disabled) => `<button class="primary" data-go="${page}" ${disabled?'disabled':''}>${text} ${icon('next')}</button>`;
+  const confirmation = (id,label,checked) => `<label class="confirmation"><input type="checkbox" id="${id}" ${checked?'checked':''}><span>${label}</span></label>`;
+  function preparation() {
+    const n = checks.filter(c=>state.checks[c.id]).length;
+    return `<article><h1>${C.title}</h1>
+      <div class="meta">${icon('book')}10 уроков ${icon('clock')}35–40 минут</div>
+      <p class="lead">Вы подготовите письмо поставщику, проверите заявку и составите повестку встречи. В каждом уроке есть статья из вики, задание и один вопрос.</p>
+      ${state.migrated?'<p class="note">Мы сохранили ваши отметки о доступе. В обновлённом курсе новые задания и вопросы, поэтому начните с первого урока.</p>':''}
+      <h2>Проверьте доступ</h2>
+      <p>Открывайте ссылки по очереди. После каждой проверки вернитесь на эту страницу и поставьте галочку.</p>
+      <ol class="checks">${checks.map(c=>`<li id="${c.id}-step">
+        ${open(c.link,c.title,'stepLink')}<p>${c.text}</p>${confirmation(c.id,c.label,state.checks[c.id])}
+      </li>`).join('')}</ol>
+      <p class="help">Если что-то не работает, обратитесь к администратору системы. Укажите, на каком шаге возникла проблема. ${link(wikiUrl('sign-in',2),'Помощь со входом')}</p>
+      <footer><span role="status">Отмечено ${n} из 3</span>${forward(Math.max(0,limit()), count()===lessons.length?'К итогам':count()?'Продолжить курс':'Начать курс',!ready())}</footer>
+      </article>${toc([['bitrix-login-step','Рабочий Битрикс24'],['envy-login-step','Вход в ENVY AI'],['envy-chat-step','Ответ помощника']])}`;
   }
-  const nextLabel = () => state.current === C.lessons.length - 1 ? (allDone() ? 'Финал в Битрикс24' : 'К непройденному шагу') : 'Следующий шаг';
-  function lessonHTML() {
-    const l=C.lessons[state.current]; const p=progress(l);
-    return `<article class="lesson"><div class="lesson-meta"><span>Шаг ${state.current+1} из ${C.lessons.length}</span><span class="pill">${esc(l.minutes)} мин</span></div><div class="eyebrow">${esc(l.kicker)}</div><h1 tabindex="-1">${esc(l.title)}</h1><p class="lesson-lead">${esc(l.lead)}</p>${l.resources?.length?`<aside class="lesson-resources" aria-label="Материалы вики"><div class="section-label">Вики к этому шагу</div><div class="resource-links">${linksHTML(l.resources)}</div></aside>`:''}<div class="lesson-body">${l.paragraphs.map(t=>`<p>${esc(t)}</p>`).join('')}</div><section class="practice" aria-labelledby="practice-heading"><div class="section-label">Теперь попробуйте</div><h2 id="practice-heading">${esc(l.practiceTitle || 'Практика в ENVY AI')}</h2><ol>${l.practice.map(t=>`<li>${esc(t)}</li>`).join('')}</ol>${attachmentHTML(l)}${promptBox(l.prompt, l.promptLabel)}${l.practiceNote?`<p class="practice-note">${esc(l.practiceNote)}</p>`:''}${l.practiceLinks?.length?`<div class="resource-links">${linksHTML(l.practiceLinks)}</div>`:''}<p class="checklist-title">Проверьте свой результат</p>${checkList(l.checklist)}<label class="done-label"><input type="checkbox" id="practice-done" ${p.practice?'checked':''}><span>Я выполнил(а) упражнение и проверил(а) результат<small>Отметьте после самостоятельного действия. Сайт не видит вашу работу в вики или чате.</small></span></label></section><section class="quiz" aria-labelledby="quiz-heading"><div class="section-label">Закрепим на примере</div><h2 id="quiz-heading">Один вопрос по ситуации</h2><form id="quiz-form"><fieldset><legend>${esc(l.question.text)}</legend><div class="answers">${l.question.options.map((o,i)=>`<label class="answer"><input type="radio" name="answer" value="${i}" ${p.selected===i?'checked':''} ${p.correct?'disabled':''}><span><span class="answer-letter">${['А','Б','В','Г'][i]}.</span> ${esc(o.text)}</span></label>`).join('')}</div></fieldset><div class="quiz-actions"><button class="button secondary" id="check-answer" type="submit" ${p.selected===null||p.correct||p.feedbackShown?'disabled':''}>${p.correct?'Ответ верный ✓':'Проверить ответ'}</button><span class="quiz-hint">Один правильный ответ. Попытки не ограничены.</span></div></form><div id="quiz-feedback" ${p.feedbackShown?'':'hidden'}>${p.feedbackShown?feedback(l,p):''}</div></section><div class="lesson-bottom"><p class="next-help" id="next-help">${nextHelp(p)}</p><div class="button-row">${state.current>0?'<button class="back-button" data-action="previous">← Назад</button>':''}<button class="button primary" id="next-lesson" data-action="next" ${p.practice&&p.correct?'':'disabled'}>${nextLabel()} <span aria-hidden="true">→</span></button></div></div></article>`;
+  function lesson(l) {
+    const i=state.page;
+    const [slug,section,title,heading] = l.article;
+    const p = state.work[l.id] ||= {practice:false,answer:null};
+    const correct = p.answer === l.answer;
+    const feedback = p.answer == null ? '' : correct ? 'Верно. '+l.why : 'Попробуйте ещё раз. '+l.hint;
+    return `<article>
+      <div class="meta">Урок ${i+1} из ${lessons.length} ${icon('clock')}${l.minutes} мин</div>
+      <h1>${l.title}</h1><p class="lead">${l.intro}</p>
+      <h2 id="read">Сначала прочитайте</h2>
+      <div class="reading">${icon('book')}<div>${link(wikiUrl(slug,section),title)}<small>Раздел «${heading}» · Вики откроется в новой вкладке</small></div></div>
+      <p>${l.read}</p>
+      <h2 id="exercise">Что сделать</h2>
+      <div class="tools">${l.file?`<button data-action="download">${icon('down')}Скачать ТЕСТ-101.txt</button>`:''}${open(l.link)}</div>
+      <ol>${l.steps.map(s=>`<li>${s}</li>`).join('')}</ol>
+      ${l.prompt?`<div class="prompt"><div><b>Сообщение для агента</b><button data-action="copy" aria-live="polite">${icon('copy')}Копировать</button></div><p>${l.prompt}</p></div>`:''}
+      <h2 id="result">Что должно получиться</h2><p>${l.result}</p>
+      ${confirmation('practice','Да, у меня так получилось',p.practice)}
+      <h2 id="question">Проверьте себя</h2>
+      <fieldset><legend>${l.question}</legend>${l.options.map((s,k)=>`<label class="answer ${p.answer===k?(correct?'right':'wrong'):''}">
+        <input type="radio" name="answer" id="answer${k}" value="${k}" ${p.answer===k?'checked':''} ${correct?'disabled':''}><span>${s}</span></label>`).join('')}</fieldset>
+      <div class="feedback ${correct?'right':'wrong'}" role="status">${feedback}</div>
+      ${correct && !p.practice?'<p class="help"><a href="#result">Подтвердите результат упражнения</a>, чтобы продолжить.</p>':''}
+      <footer><button data-go="${i-1}">${icon('back')}Назад</button>
+        ${forward(i+1, i===lessons.length-1?'Завершить курс':'Следующий урок',!done(l))}</footer>
+      </article>${toc([['read','Статья в вики'],['exercise','Задание'],['result','Результат'],['question','Вопрос']])}`;
   }
-  const nextHelp = p => p.practice&&p.correct?'Шаг пройден. Можно двигаться дальше.':!p.practice&&!p.correct?'Чтобы продолжить, выполните практику и ответьте на вопрос.':!p.practice?'Осталось выполнить практику и отметить результат.':'Осталось выбрать верный ответ. Разбор поможет разобраться.';
-  const feedback = (l,p) => `<div class="feedback ${p.correct?'':'wrong'}" role="status"><strong>${p.correct?'Верно. Вот почему':'Давайте разберёмся'}</strong><p>${esc(l.question.options[p.selected].feedback)}</p>${p.correct?'':'<p class="small" style="margin-top:10px">Выберите другой вариант и снова нажмите «Проверить ответ».</p>'}</div>`;
-  function finishHTML() {
-    const first=C.lessons.filter(l=>progress(l).firstTry).length;
-    const f=C.finalTask;
-    return `<article class="lesson"><div class="completion-banner"><div class="eyebrow">${state.finalPractice?'Практикум завершён':'Последнее небольшое задание'}</div><h1 tabindex="-1">${state.finalPractice?'Курс пройден':'Пять шагов пройдены'}</h1><p>${state.finalPractice?'Вы научились искать помощь в вики, попробовали веб-платформу ENVY AI, познакомились с навыками и дали поручение боту в Битрикс24.':'Осталось применить эти приёмы на рабочем портале.'}</p></div><div class="result-stats"><div><strong>${C.lessons.length}/${C.lessons.length}</strong><span>шагов с практикой</span></div><div><strong>${first}/${C.lessons.length}</strong><span>ответов с первой попытки</span></div><div><strong>${state.finalPractice?'✓':'→'}</strong><span>${state.finalPractice?'итоговая практика выполнена':'итоговая практика впереди'}</span></div></div><section class="practice final-task" aria-labelledby="final-title"><div class="section-label">Финальный шаг · Битрикс24</div><h2 id="final-title">${esc(f.title)}</h2><p>${esc(f.text)}</p>${f.steps?.length?`<ol>${f.steps.map(t=>`<li>${esc(t)}</li>`).join('')}</ol>`:''}${promptBox(f.prompt,'Задание для личного чата с ботом','final-prompt')}
-    <div class="resource-links">${linksHTML([
-      {label:'Открыть виджет ENVY AI',url:'https://office.pik-barier.ru/marketplace/app/82/'},
-      {label:'Открыть мессенджер',url:BITRIX_URL},
-      {label:'Вики · Встроенное приложение',url:'https://wiki.my-jarvis.ru/guide/bitrix-app?audience=user'},
-      {label:'Вики · Личный диалог с ботом',url:'https://wiki.my-jarvis.ru/guide/first-message?audience=user'}
-    ])}</div><p class="checklist-title">Проверьте себя</p>${checkList(f.checklist)}<label class="done-label"><input type="checkbox" id="final-done" ${state.finalPractice?'checked':''}><span>Я открыл(а) виджет и проверил(а) ответ бота в мессенджере<small>Отметьте только после поручения в Битрикс24. Ответ в веб-чате эту практику не заменяет.</small></span></label></section><section><h2>Что вы уже попробовали</h2><ul class="result-list">${C.lessons.map(l=>`<li><span aria-hidden="true">✓</span>${esc(l.shortTitle||l.title)}</li>`).join('')}</ul><p class="result-note">Ошибки в вопросах — часть обучения. Важнее разобраться в объяснениях и попробовать действие самостоятельно. Результат — памятка о прохождении, а не аттестация. Файл можно передать тренеру вручную; автоматически результаты никому не отправляются.</p><div class="button-row report-actions"><button class="button primary" data-action="download" ${state.finalPractice?'':'disabled'}>Скачать результат ↓</button><button class="button secondary" data-action="print" ${state.finalPractice?'':'disabled'}>Распечатать</button></div>${!state.finalPractice?'<p class="small muted" style="margin-top:12px">Результат можно сохранить после итоговой практики.</p>':''}</section><div class="next-stage"><h3>Сохраните вики под рукой</h3><p>Когда появится новая задача, сначала сверьтесь с инструкцией. Возможности агента зависят от подключений и ваших прав. Работу с реальными данными и дополнительные функции согласуйте с организатором.</p></div><div class="print-only"><h2>Памятка</h2><p>Подготовка → вики → веб-платформа (задача, уточнение, файл, проверка, знакомство с навыком) → приложение и бот Битрикс24. Сверяйте ответ агента с исходными данными.</p><p>Практика отмечена самим участником. Результат не является сертификатом или подтверждением квалификации.</p></div><button class="text-button" data-lesson="0">Вернуться к первому шагу</button><button class="reset-link" data-action="reset">Сбросить прогресс и пройти заново</button></article>`;
+  function finish() {
+    return `<article><h1>Курс пройден</h1>
+      <p class="lead">Вы выполнили все десять заданий и правильно ответили на все вопросы.</p>
+      <p>Теперь попробуйте подготовить черновик для своей задачи. Перед отправкой проверьте факты, даты и адресата.</p>
+      <div class="tools">${open('web')}${open('wiki')}</div>
+      <h2>Статьи из курса</h2><ol>${lessons.map(l=>`<li>${link(wikiUrl(...l.article),l.name)}<small>${l.article[2]} · ${l.article[3]}</small></li>`).join('')}</ol>
+      <footer><button data-action="report">${icon('down')}Скачать итоги</button><button data-action="print">${icon('print')}Печать или PDF</button><button data-action="reset">Пройти заново</button></footer></article>`;
   }
-  function render(focus=false) {
-    enforceRoute();
-    app.innerHTML = `<div class="learning-layout">${sidebar()}<main id="main">${state.view==='preparation'?preparationHTML():state.view==='finish'?finishHTML():lessonHTML()}</main></div>`;
-    if(focus) { window.scrollTo({top:0,behavior:'instant'}); app.querySelector('h1')?.focus({preventScroll:true}); }
-    save();
+  function render(focusId) {
+    const l=lessons[state.page];
+    const label = l?.name || (state.page<0?'Проверка доступа':'Итоги курса');
+    document.title = label+' — '+C.title;
+    const y = window.scrollY;
+    const sidebarY = document.getElementById('sidebar')?.scrollTop || 0;
+    app.innerHTML = `<div class="mobile"><button data-action="menu" aria-expanded="false" aria-controls="sidebar">${icon('menu')}Программа</button><b>${count()} из ${lessons.length}</b></div>
+      <div id="sidebar">${navigation()}</div>
+      <main id="main" tabindex="-1">
+        <div class="crumbs">Курс ENVY AI <span>›</span> ${l?l.group+' <span>›</span> ':''}<strong>${label}</strong></div>
+        <div class="columns">${state.page<0?preparation():l?lesson(l):finish()}</div>
+        <div class="footnote">Прогресс сохраняется в этом браузере. Ответы агента сюда отправлять не нужно.</div>
+      </main>`;
+    const sidebar = document.getElementById('sidebar');
+    sidebar.scrollTop = sidebarY;
+    if (focusId) {
+      const el = document.getElementById(focusId);
+      if (el?.disabled) {
+        const question = document.getElementById('question');
+        question.tabIndex=-1;
+        question.focus({preventScroll:true});
+      } else el?.focus({preventScroll:true});
+      window.scrollTo(0,y);
+    } else {
+      window.scrollTo(0,0);
+      sidebar.querySelector('[aria-current]')?.scrollIntoView({block:'nearest'});
+      document.getElementById('main').focus({preventScroll:true});
+    }
   }
-  function updateLessonControls() {
-    const p=progress(C.lessons[state.current]);
-    document.getElementById('next-lesson').disabled = !(p.practice&&p.correct);
-    document.getElementById('next-lesson').innerHTML = `${nextLabel()} <span aria-hidden="true">→</span>`;
-    document.getElementById('next-help').textContent=nextHelp(p);
-    const old=app.querySelector('.sidebar');
-    old.outerHTML=sidebar();
-  }
-  function report() {
-    return ['ЭННЕРА — Первые шаги с ENVY AI','Самостоятельный вводный практикум','',`Дата сохранения: ${new Date().toLocaleDateString('ru-RU')}`,'Подготовка: вход в Битрикс24 на этом компьютере, вход в ENVY через Битрикс24 и ответ своего агента в веб-чате отмечены участником',`Пройдено шагов: ${completed()} из ${C.lessons.length}`,`Верно с первой попытки: ${C.lessons.filter(l=>progress(l).firstTry).length} из ${C.lessons.length}`,'Финал: виджет ENVY AI, поручение боту Битрикс24 и проверка результата отмечены участником','',...C.lessons.map((l,i)=>`${i+1}. ${l.title} — практика отмечена, вопрос разобран (попыток: ${progress(l).attempts})`),'','Памятка: подготовка → вики → веб-платформа (задача, уточнение, файл, проверка, знакомство с навыком) → приложение и бот Битрикс24. Сверяйте ответ агента с исходными данными.','','Результат основан на ответах в тестах и самостоятельных отметках участника. Сайт не читает и не проверяет диалоги в ENVY AI или Битрикс24. Это не аттестация и не сертификат.','Справочник системы: https://wiki.my-jarvis.ru/'].join('\n');
-  }
-  document.addEventListener('click',async event=>{
-    const target=event.target.closest('button,a[data-action]');
-    if(!target || target.disabled) return;
-    if(target.dataset.copy) {
-      const el=document.getElementById(target.dataset.copy);
-      try { await navigator.clipboard.writeText(el.textContent); target.textContent='Скопировано ✓'; announce('Текст скопирован. Вставьте его в поле сообщения, указанное в задании.'); }
-      catch { const range=document.createRange(); range.selectNodeContents(el); const selection=window.getSelection(); selection.removeAllRanges(); selection.addRange(range); target.textContent='Нажмите Ctrl+C'; announce('Не удалось скопировать автоматически. Текст выделен: нажмите Ctrl+C или используйте меню копирования.'); }
+  function update(id) { save(); render(id); }
+  document.addEventListener('change', e => {
+    const t=e.target, l=lessons[state.page];
+    if (state.page===-1 && checks.some(c=>c.id===t.id)) state.checks[t.id]=t.checked;
+    else if (l && t.id==='practice') state.work[l.id].practice=t.checked;
+    else if (l && t.name==='answer' && l.options[t.value] && state.work[l.id].answer!==l.answer)
+      state.work[l.id].answer=Number(t.value);
+    else return;
+    update(t.id);
+  });
+  document.addEventListener('click', async e => {
+    const b=e.target.closest('button');
+    if (!b || b.disabled) return;
+    if (b.dataset.go !== undefined) {
+      const i=Number(b.dataset.go);
+      if (!Number.isInteger(i) || i < -1 || i > limit()) return;
+      state.page=i;
+      state.migrated=false;
+      history.replaceState(null,'',location.pathname+location.search);
+      update();
       return;
     }
-    if(target.dataset.lesson !== undefined) { const index=Number(target.dataset.lesson); if(!Number.isInteger(index)||index<0||index>=C.lessons.length)return; if(!canOpenLesson(index)) {if(!prepDone()){state.view='preparation';render(true);announce('Сначала завершите три пункта подготовки.');}else{state.current=0;state.view='lesson';render(true);announce('Сначала завершите шаг о вики.');}return;}  state.current=index; state.view='lesson'; render(true); return; }
-    switch(target.dataset.action) {
-      case 'home': event.preventDefault(); state.view='preparation'; render(true); break;
-      case 'preparation': state.view='preparation';render(true);break;
-      case 'prep-next': if(prepDone()){state.current=0;state.view='lesson';render(true);}break;
-      case 'previous': state.current=Math.max(0,state.current-1); render(true); break;
-      case 'next': { if(!canOpenLesson(state.current)){enforceRoute();render(true);return;}const p=progress(C.lessons[state.current]); if(!(p.practice&&p.correct)) return; if(state.current<C.lessons.length-1) state.current++; else if(allDone()) state.view='finish'; else state.current=C.lessons.findIndex(l=>!(progress(l).practice&&progress(l).correct)); render(true); break; }
-      case 'finish': if(allDone()){state.view='finish';render(true);}else if(!prepDone()){state.view='preparation';render(true);}break;
-      case 'attachment': {const lesson=C.lessons[state.current];if(state.view==='lesson'&&canOpenLesson(state.current)&&lesson.attachment){downloadText(lesson.attachment.text,lesson.attachment.name);announce('Учебный файл скачан. Прикрепите его в чат по инструкции шага.');}break;}
-      case 'download': if(allDone()&&state.finalPractice) {downloadText(report(),'envy-practice-result.txt');announce('Результат сохранён в текстовый файл.');} break;
-      case 'print': if(allDone()&&state.finalPractice) window.print(); break;
-      case 'reset': if(window.confirm('Сбросить только прогресс этого практикума в этом браузере? Ответы и отметки придётся заполнить заново.')) { state=fresh(); render(true); announce('Прогресс практикума сброшен.'); } break;
+    switch(b.dataset.action) {
+      case 'menu': {
+        const visible=document.getElementById('sidebar').classList.toggle('visible');
+        b.setAttribute('aria-expanded',String(visible));
+        break;
+      }
+      case 'copy':
+        try {
+          await navigator.clipboard.writeText(lessons[state.page].prompt);
+          b.innerHTML=icon('check')+'Скопировано';
+          setTimeout(()=>{b.innerHTML=icon('copy')+'Копировать';},2000);
+        } catch { b.textContent='Выделите текст и скопируйте вручную'; }
+        break;
+      case 'report':
+      case 'download': {
+        const report=b.dataset.action==='report';
+        if (report && limit() !== lessons.length) return;
+        const text=report ? [C.title,'Пройдено 10 из 10 уроков. Результаты упражнений отмечены самостоятельно.',
+          ...lessons.map((l,i)=>`\n${i+1}. ${l.name}\n${wikiUrl(...l.article)}`)].join('\n') : C.sample;
+        const a=document.createElement('a');
+        a.href=URL.createObjectURL(new Blob(['\uFEFF',text],{type:'text/plain;charset=utf-8'}));
+        a.download=report?'ENVY-AI-итоги.txt':'ТЕСТ-101.txt';
+        a.click();
+        setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+        break;
+      }
+      case 'print': window.print(); break;
+      case 'reset':
+        if (window.confirm('Сбросить все отметки и начать курс заново?')) {
+          Object.assign(state,fresh());
+          update();
+        }
+        break;
     }
   });
-  document.addEventListener('change',event=>{
-    const target=event.target;
-    if(target.dataset?.prep!==undefined){const id=target.dataset.prep;if(state.view!=='preparation'||!prepItems.some(item=>item.id===id))return;state.preparation[id]=target.checked===true;if(!prepDone())state.finalPractice=false;save();updatePreparationControls();return;}
-    if(target.id==='practice-done' && state.view==='lesson' && canOpenLesson(state.current)) { const p=progress(C.lessons[state.current]);p.practice=target.checked;if(!allDone())state.finalPractice=false;save();updateLessonControls();announce(p.practice?'Практика отмечена как выполненная.':'Отметка о практике снята.'); }
-    if(target.name==='answer' && state.view==='lesson' && canOpenLesson(state.current)) { const p=progress(C.lessons[state.current]);if(p.correct)return;p.selected=Number(target.value);p.feedbackShown=false;save();document.getElementById('quiz-feedback').hidden=true;document.getElementById('check-answer').disabled=false; }
-    if(target.id==='final-done' && state.view==='finish' && allDone()) { state.finalPractice=target.checked;save();render(false);document.getElementById('final-done')?.focus({preventScroll:true});announce(state.finalPractice?'Итоговая практика отмечена. Можно сохранить результат.':'Отметка итоговой практики снята.'); }
-  });
-  document.addEventListener('submit',event=>{
-    if(event.target.id!=='quiz-form'||state.view!=='lesson'||!canOpenLesson(state.current))return;event.preventDefault();const l=C.lessons[state.current];const p=progress(l);if(p.selected===null||p.correct||p.feedbackShown)return;p.attempts++;p.correct=p.selected===l.question.correct;p.firstTry=p.correct&&p.attempts===1;p.feedbackShown=true;save();const region=document.getElementById('quiz-feedback');region.hidden=false;region.innerHTML=feedback(l,p);const button=document.getElementById('check-answer');button.disabled=true;if(p.correct){button.textContent='Ответ верный ✓';event.target.querySelectorAll('input').forEach(el=>el.disabled=true);}updateLessonControls();
+  document.addEventListener('keydown', e => {
+    if (e.key==='Escape') document.querySelector('.mobile button[aria-expanded="true"]')?.click();
   });
   render();
 })();
