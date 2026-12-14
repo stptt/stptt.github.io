@@ -12,7 +12,7 @@
   const fresh = () => ({ page:-1, checks:{}, work:{}, migrated:false });
   const state = fresh();
   const ready = () => checks.every(item => state.checks[item.id]);
-  const done = l => state.work[l.id]?.practice && state.work[l.id].answer === l.answer;
+  const done = l => state.work[l.id]?.answer === l.answer;
   const limit = () => {
     if (!ready()) return -1;
     const i = lessons.findIndex(l => !done(l));
@@ -39,7 +39,7 @@
       for (const l of lessons) {
         const part = data.work?.[l.id];
         if (!part) continue;
-        state.work[l.id] = { practice:part.practice === true,
+        state.work[l.id] = {
           answer:Number.isInteger(part.answer) && l.options[part.answer] ? part.answer : null };
       }
       if (Number.isInteger(data.page)) state.page = Math.max(-1, Math.min(data.page, limit()));
@@ -106,8 +106,8 @@
   function lesson(l) {
     const i=state.page;
     const [slug,section,title,heading] = l.article;
-    const p = state.work[l.id] ||= {practice:false,answer:null};
-    const correct = p.answer === l.answer;
+    const p = state.work[l.id] ||= {answer:null};
+    const correct = done(l);
     const feedback = p.answer == null ? '' : correct ? 'Верно. '+l.why : 'Попробуйте ещё раз. '+l.hint;
     return `<article>
       <div class="meta">Урок ${i+1} из ${lessons.length} ${icon('clock')}${l.minutes} мин</div>
@@ -120,19 +120,17 @@
       <ol>${l.steps.map(s=>`<li>${s}</li>`).join('')}</ol>
       ${l.prompt?`<div class="prompt"><div><b>Сообщение для агента</b><button data-action="copy" aria-live="polite">${icon('copy')}Копировать</button></div><p>${l.prompt}</p></div>`:''}
       <h2 id="result">Что должно получиться</h2><p>${l.result}</p>
-      ${confirmation('practice','Да, у меня так получилось',p.practice)}
       <h2 id="question">Проверьте себя</h2>
       <fieldset><legend>${l.question}</legend>${l.options.map((s,k)=>`<label class="answer ${p.answer===k?(correct?'right':'wrong'):''}">
         <input type="radio" name="answer" id="answer${k}" value="${k}" ${p.answer===k?'checked':''} ${correct?'disabled':''}><span>${s}</span></label>`).join('')}</fieldset>
       <div class="feedback ${correct?'right':'wrong'}" role="status">${feedback}</div>
-      ${correct && !p.practice?'<p class="help"><a href="#result">Подтвердите результат упражнения</a>, чтобы продолжить.</p>':''}
       <footer><button data-go="${i-1}">${icon('back')}Назад</button>
         ${forward(i+1, i===lessons.length-1?'Завершить курс':'Следующий урок',!done(l))}</footer>
       </article>${toc([['read','Статья в вики'],['exercise','Задание'],['result','Результат'],['question','Вопрос']])}`;
   }
   function finish() {
     return `<article><h1>Курс пройден</h1>
-      <p class="lead">Вы выполнили все десять заданий и правильно ответили на все вопросы.</p>
+      <p class="lead">Вы прошли все десять уроков и правильно ответили на все вопросы.</p>
       <p>Теперь попробуйте подготовить черновик для своей задачи. Перед отправкой проверьте факты, даты и адресата.</p>
       <div class="tools">${open('web')}${open('wiki')}</div>
       <h2>Статьи из курса</h2><ol>${lessons.map(l=>`<li>${link(wikiUrl(...l.article),l.name)}<small>${l.article[2]} · ${l.article[3]}</small></li>`).join('')}</ol>
@@ -171,8 +169,7 @@
   document.addEventListener('change', e => {
     const t=e.target, l=lessons[state.page];
     if (state.page===-1 && checks.some(c=>c.id===t.id)) state.checks[t.id]=t.checked;
-    else if (l && t.id==='practice') state.work[l.id].practice=t.checked;
-    else if (l && t.name==='answer' && l.options[t.value] && state.work[l.id].answer!==l.answer)
+    else if (l && t.name==='answer' && l.options[t.value] && !done(l))
       state.work[l.id].answer=Number(t.value);
     else return;
     update(t.id);
@@ -206,7 +203,7 @@
       case 'download': {
         const report=b.dataset.action==='report';
         if (report && limit() !== lessons.length) return;
-        const text=report ? [C.title,'Пройдено 10 из 10 уроков. Результаты упражнений отмечены самостоятельно.',
+        const text=report ? [C.title,'Пройдено 10 из 10 уроков. На все вопросы даны правильные ответы.',
           ...lessons.map((l,i)=>`\n${i+1}. ${l.name}\n${wikiUrl(...l.article)}`)].join('\n') : C.sample;
         const a=document.createElement('a');
         a.href=URL.createObjectURL(new Blob(['\uFEFF',text],{type:'text/plain;charset=utf-8'}));
