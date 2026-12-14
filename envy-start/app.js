@@ -95,9 +95,11 @@
       <p class="lead">Вы подготовите письмо поставщику, проверите заявку и составите повестку встречи. В каждом уроке есть статья из вики, задание и один вопрос.</p>
       ${state.migrated?'<p class="note">Мы сохранили ваши отметки о доступе. В обновлённом курсе новые задания и вопросы, поэтому начните с первого урока.</p>':''}
       <h2>Проверьте доступ</h2>
-      <p>Открывайте ссылки по очереди. После каждой проверки вернитесь на эту страницу и поставьте галочку.</p>
+      <p>Нажмите на синюю ссылку в первом пункте. Она откроется в новой вкладке. После каждой проверки возвращайтесь на вкладку курса и ставьте галочку рядом с результатом.</p>
       <ol class="checks">${checks.map(c=>`<li id="${c.id}-step">
-        ${open(c.link,c.title,'stepLink')}<p>${c.text}</p>${confirmation(c.id,c.label,state.checks[c.id])}
+        ${c.id==='envy-chat' ? `<strong class="stepLink">${c.title}</strong>` : open(c.link,c.title,'stepLink')}
+        <p>${c.text}${c.id==='envy-chat' ? ' '+open('web','Открыть ENVY AI ещё раз') : ''}</p>
+        ${confirmation(c.id,c.label,state.checks[c.id])}
       </li>`).join('')}</ol>
       <p class="help">Если что-то не работает, обратитесь к администратору системы. Укажите, на каком шаге возникла проблема. ${link(wikiUrl('sign-in',2),'Помощь со входом')}</p>
       <footer><span role="status">Отмечено ${n} из 3</span>${forward(Math.max(0,limit()), count()===lessons.length?'К итогам':count()?'Продолжить курс':'Начать курс',!ready())}</footer>
@@ -109,24 +111,37 @@
     const p = state.work[l.id] ||= {answer:null};
     const correct = done(l);
     const feedback = p.answer == null ? '' : correct ? 'Верно. '+l.why : 'Попробуйте ещё раз. '+l.hint;
+    const first = l.id === 'wiki';
+    const reading = `<div class="reading">${icon('book')}<div>${link(wikiUrl(slug,section),title)}<small>Раздел «${heading}» · Вики откроется в новой вкладке</small></div></div>`;
+    const steps = `<ol>${l.steps.map(s=>`<li>${s}</li>`).join('')}</ol>`;
+    const sections = first
+      ? [['exercise','Поиск статьи'],['read','Прямая ссылка']]
+      : [['read','Статья в вики'],['exercise','Задание']];
     return `<article>
       <div class="meta">Урок ${i+1} из ${lessons.length} ${icon('clock')}${l.minutes} мин</div>
       <h1>${l.title}</h1><p class="lead">${l.intro}</p>
-      <h2 id="read">Сначала прочитайте</h2>
-      <div class="reading">${icon('book')}<div>${link(wikiUrl(slug,section),title)}<small>Раздел «${heading}» · Вики откроется в новой вкладке</small></div></div>
-      <p>${l.read}</p>
-      <h2 id="exercise">Что сделать</h2>
-      <div class="tools">${l.file?`<button data-action="download">${icon('down')}Скачать ТЕСТ-101.txt</button>`:''}${open(l.link)}</div>
-      <ol>${l.steps.map(s=>`<li>${s}</li>`).join('')}</ol>
+      ${first ? `
+        <h2 id="exercise">Найдите статью в вики</h2>
+        <div class="tools">${open('wiki','Открыть вики в новой вкладке')}</div>
+        ${steps}
+        <p id="read" class="help">${l.read}</p>${reading}
+      ` : `
+        <h2 id="read">Сначала прочитайте в вики</h2>
+        ${reading}<p>${l.read}</p>
+        <h2 id="exercise">Что сделать</h2>
+        <div class="tools">${l.file?`<button data-action="download">${icon('down')}Скачать ТЕСТ-101.txt</button>`:''}${open(l.link)}</div>
+        ${steps}
+      `}
       ${l.prompt?`<div class="prompt"><div><b>Сообщение для агента</b><button data-action="copy" aria-live="polite">${icon('copy')}Копировать</button></div><p>${l.prompt}</p></div>`:''}
       <h2 id="result">Что должно получиться</h2><p>${l.result}</p>
       <h2 id="question">Проверьте себя</h2>
+      ${first ? '<p>Выберите один ответ. Если он верный, вы сможете нажать «Следующий урок».</p>' : ''}
       <fieldset><legend>${l.question}</legend>${l.options.map((s,k)=>`<label class="answer ${p.answer===k?(correct?'right':'wrong'):''}">
         <input type="radio" name="answer" id="answer${k}" value="${k}" ${p.answer===k?'checked':''} ${correct?'disabled':''}><span>${s}</span></label>`).join('')}</fieldset>
       <div class="feedback ${correct?'right':'wrong'}" role="status">${feedback}</div>
       <footer><button data-go="${i-1}">${icon('back')}Назад</button>
         ${forward(i+1, i===lessons.length-1?'Завершить курс':'Следующий урок',!done(l))}</footer>
-      </article>${toc([['read','Статья в вики'],['exercise','Задание'],['result','Результат'],['question','Вопрос']])}`;
+      </article>${toc([...sections,['result','Результат'],['question','Вопрос']])}`;
   }
   function finish() {
     return `<article><h1>Курс пройден</h1>
@@ -147,7 +162,7 @@
       <main id="main" tabindex="-1">
         <div class="crumbs">Курс ENVY AI <span>›</span> ${l?l.group+' <span>›</span> ':''}<strong>${label}</strong></div>
         <div class="columns">${state.page<0?preparation():l?lesson(l):finish()}</div>
-        <div class="footnote">Прогресс сохраняется в этом браузере. Ответы агента сюда отправлять не нужно.</div>
+        <div class="footnote">Прогресс сохраняется в этом браузере. Загружать ответы агента в курс не нужно.</div>
       </main>`;
     const sidebar = document.getElementById('sidebar');
     sidebar.scrollTop = sidebarY;
