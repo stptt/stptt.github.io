@@ -51,6 +51,7 @@ openHash(false);
 if(location.hash)addEventListener('load',()=>openHash());
 
 function update(){
+  illustrateCard();
   const [lo,hi]=caps(),n=files.length,own=fields.sound.value==='own';
   const tall=fields.frame.value==='tall',seconds=fields.seconds.value;
   $('#other').hidden=fields.event.value!=='other';
@@ -183,6 +184,44 @@ function previewScene(){
  clipPreview.src='demos/scene-'+fields.theme.value+'.mp4';
  clipPreview.play().catch(()=>{});
 }
+function illustrateCard(){
+  const picture=$('.draft-print img'),caption=$('.draft-print figcaption');
+  const selected=picker.querySelector('input:checked');
+  if(!selected)return;
+  const url=files[0]?.url || (selected.value==='none'?'art/summer.webp':selected.nextElementSibling.src);
+  if(picture.getAttribute('src')!==url)picture.src=url;
+  const occasion=fields.event.value==='other'?fields.custom.value.trim():fields.event.selectedOptions[0].text;
+  const greetings={birthday:'С днём рождения',jubilee:'С юбилеем',anniversary:'С годовщиной',wedding:'С днём свадьбы',newyear:'С Новым годом',thanks:'Спасибо'};
+  const greeting=greetings[fields.event.value]||occasion||'Для тебя';
+  const name=fields.name.value.trim();
+  caption.textContent=greeting+(name?', '+name:'')+'!';
+  const tall=fields.frame.value==='tall';
+  const fit=$('#fit');
+  fit.hidden=files.filter(f=>tall?f.aspect>1.32:f.aspect<.76).length<=files.length/2;
+  if(!fit.hidden){
+    fit.querySelector('span').textContent=tall?'На широком экране эти фото займут больше места.':'В вертикальной открытке эти фото будут крупнее.';
+    fit.querySelector('button').textContent=tall?'Сменить на 16:9':'Сменить на 9:16';
+  }
+  const list=[...picker.children],more=$('#more-stories');
+  const compact=matchMedia('(max-width:780px)').matches&&list.length>4;
+  const expanded=more.getAttribute('aria-expanded')==='true';
+  more.hidden=!compact;
+  more.textContent=expanded?'Свернуть список':'Ещё '+(list.length-4)+' сюжетов';
+  const first=list.slice(0,4);
+  if(!first.includes(selected.parentElement))first[3]=selected.parentElement;
+  list.forEach(label=>label.hidden=compact&&!expanded&&!first.includes(label));
+}
+$('#more-stories').onclick=e=>{
+  const button=e.currentTarget,open=button.getAttribute('aria-expanded')==='true';
+  button.setAttribute('aria-expanded',String(!open));
+  illustrateCard();
+  if(open)go($('#stories'));
+};
+matchMedia('(max-width:780px)').addEventListener('change',illustrateCard);
+$('#fit button').onclick=()=>{
+  fields.frame.value=fields.frame.value==='tall'?'wide':'tall';
+  resetChecks();update();
+};
 scene.ontoggle=previewScene;
 const themeTitle=()=>fields.theme?.value?new Map(config.themes).get(fields.theme.value):'';
 
@@ -307,10 +346,25 @@ form.oninput=e=>{
   if(step<2){resetChecks();error('');update()}
 };
 
+function fieldError(el){
+  const text=({name:'Как зовут получателя?',custom:'Напишите повод для поздравления.',end:'Напишите пожелание или нажмите «Подобрать пожелание».'})[el.name]||'Заполните обязательное поле.';
+  const hint=document.createElement('span');
+  hint.className='field-error';hint.id='field-error';hint.setAttribute('role','alert');
+  hint.textContent=text;
+  el.setAttribute('aria-invalid','true');el.setAttribute('aria-describedby',hint.id);
+  el.after(hint);el.focus();el.scrollIntoView({block:'center',behavior:'instant'});
+}
+function removeFieldError(){
+  const el=form.querySelector('[aria-describedby="field-error"]');
+  if(el){el.removeAttribute('aria-invalid');el.removeAttribute('aria-describedby');$('#field-error')?.remove()}
+}
+form.addEventListener('input',removeFieldError);
+form.addEventListener('reset',removeFieldError);
 function validStep(){
+  removeFieldError();
   for(const el of $$('.step')[step].querySelectorAll('input,textarea,select')){
     if(el.disabled)continue;
-    if(el.required&&el.type!=='checkbox'&&!el.value.trim()){el.focus();error('Заполните обязательное поле.');return false}
+    if(el.required&&el.type!=='checkbox'&&!el.value.trim()){fieldError(el);return false}
     if(!el.checkValidity()){
       if(el.closest('details'))el.closest('details').open=true;
       el.reportValidity();error(step===2?'Подтвердите все обязательные пункты.':'Проверьте заполнение полей.');return false

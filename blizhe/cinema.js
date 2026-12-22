@@ -9,7 +9,8 @@
     {word:'друзей', sample:2, track:'pop'},
     {word:'родных', sample:0, track:'cinema'}
   ];
-  let index=0,paused=reduce.matches,inView=true,blocked=false,cycle;
+  const interval=7000, bars=$$('.bars i');
+  let index=0,paused=reduce.matches,inView=true,blocked=false,cycle,progress;
   const icon=(button,name)=>button.querySelector('use').setAttribute('href','#'+name);
   const control=(button,state,label,shape)=>{
     button.setAttribute('aria-pressed',String(state));
@@ -30,11 +31,17 @@
     if(!visible)score.pause();
     hero.classList.toggle('still',!run);
     window.BlizheAir?.setActive(run);
-    control(pause,paused,paused?'Запустить анимацию':'Остановить анимацию',paused?'play':'pause');
+    control(pause,paused,paused?'Запустить смену обложек':'Остановить смену обложек',paused?'play':'pause');
     clearTimeout(cycle);
-    if(run)cycle=setTimeout(()=>switchArt(1),18000);
+    progress?.cancel();
+    bars.forEach((bar,i)=>bar.classList.toggle('filled',i<index||(!run&&i===index)));
+    $('#count-art').setAttribute('aria-live',run?'off':'polite');
+    if(run){
+      progress=bars[index].animate([{transform:'scaleX(0)'},{transform:'scaleX(1)'}],{duration:interval,fill:'forwards'});
+      cycle=setTimeout(()=>switchArt(1,true),interval);
+    }
   }
-  function switchArt(direction){
+  function switchArt(direction,automatic=false){
     const audible=!score.paused;
     const previous=skies[index];
     index=(index+direction+art.length)%art.length;
@@ -61,8 +68,11 @@
       {opacity:0,transform:'translateY(12px) rotate(2deg)'},
       {opacity:1,transform:'translateY(0)'}
     ],{duration:550,easing:'cubic-bezier(.21,.75,.23,1)'});
-    score.src='demos/music-'+track+'.mp3';
-    if(audible)score.play().catch(updateSound);
+    // Do not cut off a track after seven seconds while someone is listening.
+    if(!automatic||!audible){
+      score.src='demos/music-'+track+'.mp3';
+      if(audible)score.play().catch(updateSound);
+    }
     sync();
   }
   pause.onclick=()=>{paused=!paused;sync()};

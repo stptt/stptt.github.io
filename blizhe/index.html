@@ -38,9 +38,9 @@
 <h1>Кино для <span class="script"><em>любимых</em><svg aria-hidden="true" class="line" viewBox="0 0 490 50"><path d="M2 41C106 5 346 -3 467 12Q492 15 480 16C327 12 112 21 13 49Q-1 51 2 41Z" fill="currentColor" stroke="none"></path></svg></span><svg aria-hidden="true" class="lovemark" viewBox="0 0 90 84"><path d="M30 74C17 61 -2 26 13 15C26 6 37 25 39 34C43 13 59 -1 73 9C93 25 60 62 30 74Z" pathlength="1"></path></svg></h1>
 <p>Превратите ваши фото в видеооткрытку<br/> с музыкой, анимацией и вашим голосом.</p>
 <div class="actions">
-<a class="primary" href="#make">Собрать пример <i><svg><use href="#ar"></use></svg></i></a>
+<a class="primary" href="#make">Собрать свою <i><svg><use href="#ar"></use></svg></i></a>
 <button class="light" data-watch="1"><i><svg><use href="#play"></use></svg></i>Смотреть пример</button>
-</div>
+</div><small class="demo-note">Бесплатный предпросмотр без скачивания</small>
 </div>
 <div class="wrap base">
 <div aria-label="Сменить иллюстрацию" class="frames" role="group">
@@ -56,43 +56,41 @@
 <audio id="score" loop="" preload="none" src="demos/music-warm.mp3"></audio>
 </section>
 <section class="wrap examples" id="examples">
-<div class="sectionhead"><h2>Примеры работ<svg aria-hidden="true" class="rays" viewBox="0 0 44 45"><path d="M5 20Q7 10 10 4M16 27 34 11M23 38 39 35"></path></svg></h2>
-<div aria-label="Тип примера" class="gallery-tabs" role="group"><button aria-controls="gifts" aria-pressed="true">Открытки</button><button aria-controls="animations" aria-pressed="false">Анимации</button></div></div>
+<div class="sectionhead"><h2>Примеры <em>работ</em><svg aria-hidden="true" class="rays" viewBox="0 0 44 45"><path d="M5 20Q7 10 10 4M16 27 34 11M23 38 39 35"></path></svg></h2>
+<div aria-label="Тип примера" class="gallery-tabs" role="group"><button aria-controls="gifts" aria-pressed="true">Открытки</button><button aria-controls="animations" aria-pressed="false">Анимации <b>11</b></button></div></div>
 <div id="gifts">
 <div class="cards">
 <button data-watch="0"><span><img alt="Папа обнимает взрослую дочь на перроне" loading="lazy" src="demos/station.webp"/><i><svg><use href="#play"></use></svg></i><b>0:15</b></span><strong>У третьего вагона</strong><small>Папе на юбилей · Голос Наташи</small></button>
 <button data-watch="1"><span><img alt="Пара под дождём у трамвайной остановки" loading="lazy" src="demos/tram.webp"/><i><svg><use href="#play"></use></svg></i><b>0:30</b></span><strong>Последний трамвай</strong><small>На годовщину · Музыка</small></button>
 <button data-watch="2"><span><img alt="Приятель с тортом и свечами" loading="lazy" src="demos/birthday.webp"/><i><svg><use href="#play"></use></svg></i><b>0:15</b></span><strong>Уже выхожу</strong><small>Другу на день рождения · Голос Дениса</small></button>
 </div>
-<p class="caption">Для примеров мы придумали истории и создали фотографии с помощью ИИ.</p></div>
-<div hidden="" id="animations"><div class="cards reels"></div><div class="reel-controls"><p class="caption">Выберите сюжет для переходов между фотографиями.</p><button aria-label="Предыдущие анимации" class="disc"><svg><use href="#arrow"></use></svg></button><button aria-label="Следующие анимации" class="disc"><svg><use href="#arrow"></use></svg></button></div></div>
+<p class="caption">В открытке ваши снимки чередуются с рисованными сценами. Для примеров мы придумали истории и создали фото с помощью ИИ.</p></div>
+<div hidden="" id="animations"><p class="reel-hint">Эти короткие сцены появятся между вашими фотографиями. Откройте сюжет, чтобы примерить его к открытке.</p>
+<div class="cards reels"></div><div class="reel-controls"><p class="caption">Выберите сюжет для вашей открытки.</p><button aria-label="Предыдущие анимации" class="disc"><svg><use href="#arrow"></use></svg></button><button aria-label="Следующие анимации" class="disc"><svg><use href="#arrow"></use></svg></button></div></div>
 </section>
 <section id="how">
+<img alt="" class="train-scene" height="819" loading="lazy" src="art/train.webp" width="1921"/>
 <div class="wrap making">
-<div aria-hidden="true" class="album">
-<figure><img alt="" loading="lazy" src="demos/station.webp"/></figure>
-<figure><img alt="" loading="lazy" src="demos/birthday.webp"/></figure>
-<figure><img alt="" loading="lazy" src="demos/tram.webp"/><figcaption>Помнишь?</figcaption></figure>
-<svg viewBox="0 0 360 170"><path d="M3 112C30 84 91 70 105 104C121 144 74 156 81 115C95 26 249 96 307 45M268 36Q300 36 315 42Q300 55 292 78" pathlength="1"></path></svg>
-</div>
-<div class="guide"><h2>Как это работает</h2>
+<div class="guide"><h2>Как это <em>работает</em></h2>
 <ol>
-<li><div><strong>Задайте настроение</strong>Выберите повод, сюжет и длину открытки — 15, 30 или 60 секунд.</div></li>
-<li><div><strong>Добавьте фотографии</strong>Загрузите от 3 до 16 снимков. Вспомните вашу общую шутку или запишите пару тёплых слов.</div></li>
+<li><div><strong>Для кого снимаем?</strong>Укажите имя, повод и выберите рисованный сюжет.</div></li>
+<li><div><strong>Вспомните тот самый день</strong>Добавьте от 3 до 16 фотографий и одну фразу, которую поймёте только вы.</div></li>
 <li><div><strong>Посмотрите открытку</strong>Выберите музыку и нажмите кнопку просмотра. Регистрация и оплата не нужны.</div></li>
 </ol><a class="ink-link" href="#make">Собрать открытку <svg><use href="#ar"></use></svg></a></div>
 </div></section>
-<section aria-label="Форматы подарков" class="wrap pricing" id="plans"><h2>Выберите формат</h2>
+<section aria-label="Форматы подарков" class="wrap pricing" id="plans"><h2>Выберите <em>формат</em></h2>
 <div aria-label="Выбрать подарок" role="tablist">
-<button aria-controls="photo" aria-selected="true" id="tab-photo" role="tab"><span>Видеооткрытка</span><strong>200 ₽</strong><small>Фото, анимация, музыка и голос</small></button>
-<button aria-controls="clip" aria-selected="false" id="tab-clip" role="tab"><span>Клип с героем <b>Скоро</b></span><strong>1 500 ₽</strong><small>Личная история и песня</small></button>
-<button aria-controls="film" aria-selected="false" id="tab-film" role="tab"><span>Фильм на заказ</span><strong>от 30 000 ₽</strong><small>Сценарий и работа с режиссёром</small></button>
+<button aria-controls="photo" aria-selected="true" id="tab-photo" role="tab"><span>Видеооткрытка</span><strong>200 ₽</strong><small>Бесплатное демо</small></button>
+<button aria-controls="clip" aria-selected="false" id="tab-clip" role="tab"><span>Клип с героем </span><strong>1 500 ₽</strong><small>В разработке</small></button>
+<button aria-controls="film" aria-selected="false" id="tab-film" role="tab"><span>Фильм на заказ</span><strong>от 30 000 ₽</strong><small>Заказы закрыты</small></button>
 </div></section>
 <div aria-labelledby="tab-photo" id="photo" role="tabpanel">
 <section id="make"><div class="wrap builder">
-<aside><div class="eyebrow">Конструктор · Демо</div><h2>Ваша<br/> открытка</h2>
+<aside><div class="eyebrow">Конструктор · Демо</div><h2>Ваша <em>открытка</em></h2>
+<figure aria-hidden="true" class="draft-print"><img alt="" loading="lazy" src="demos/scene-cake.webp"/><figcaption>С днём рождения!</figcaption>
+<svg viewBox="0 0 90 84"><path d="M30 74C17 61 -2 26 13 15C26 6 37 25 39 34C43 13 59 -1 73 9C93 25 60 62 30 74Z"></path></svg></figure>
 <ol id="steps"><li class="on">Повод и анимация</li><li>Фото, история и звук</li><li>Проверка и просмотр</li></ol>
-<div id="summary"></div><div class="payline">200 ₽ за видео</div><p>Предпросмотр бесплатный. Фото и запись остаются на вашем устройстве. Оплата и скачивание MP4 пока недоступны.</p></aside>
+<div id="summary"></div><p>Фото и голос остаются на вашем устройстве. Просмотр бесплатный, скачать MP4 пока нельзя.</p></aside>
 <div class="surface">
 <form autocomplete="off" id="order" novalidate="">
 <div class="step" id="one">
@@ -111,15 +109,18 @@
 </div></fieldset>
 <fieldset id="stories"><legend>Выберите сюжет</legend>
 <div class="story-choices" id="themes"></div>
+<button aria-controls="themes" aria-expanded="false" hidden="" id="more-stories" type="button">Все сюжеты</button>
 <details id="scene-show"><summary>Смотреть сцены · 0:15</summary>
 <video aria-label="Выбранная анимация" controls="" muted="" playsinline="" preload="none"></video></details>
 <p class="muted" id="cutHint"></p></fieldset>
 </div>
 <div class="step" hidden="" id="two">
 <h3>Выберите фотографии</h3>
+<p class="photo-note">Используйте свои снимки или фото взрослых с их согласия. Детские фото в этой версии не принимаются.</p>
 <p class="muted" id="limits"></p>
 <label class="drop" id="drop"><svg><use href="#plus"></use></svg><span>Добавить фото</span><small>Можно перетащить сюда</small><input accept="image/jpeg,image/png,image/webp" aria-label="Добавить фото" id="files" multiple="" type="file"/></label>
 <div aria-live="polite" id="thumbs"></div><p class="muted" id="count"></p>
+<div hidden="" id="fit"><span></span> <button type="button"></button></div>
 <label>Ваша фраза в кадре <small>по желанию</small><input maxlength="54" name="phrase" placeholder="Пап, я у третьего вагона"/></label>
 <label>Финальное пожелание<input maxlength="54" name="end" placeholder="Спасибо, что ты рядом!" required=""/></label>
 <button class="subtle-link" id="sayIdea" type="button">Подобрать пожелание</button>
@@ -186,7 +187,7 @@
 <p>Представьте, что друг, который с детства мечтает о море, выходит из знакомой кухни прямо на палубу. Ветер наполняет паруса, а в припеве звучит ваша общая шутка.</p>
 <p>По фотографиям и вашим воспоминаниям мы создадим героя, напишем песню и покажем его в шести новых сценах.</p>
 <p class="fact">Концепция · 30 секунд · Заказы пока закрыты</p>
-<a class="primary" href="#make">Собрать пример <i><svg><use href="#ar"></use></svg></i></a></div>
+<a class="primary" href="#make">Попробовать открытку <i><svg><use href="#ar"></use></svg></i></a></div>
 <div class="screenplay"><div class="eyebrow">Пример сценария · «На кухне капитана»</div>
 <ol><li><time>00:00</time><div><strong>Знакомое утро</strong>Герой мешает кофе. В чашке поднимается маленькая волна.</div></li>
 <li><time>00:10</time><div><strong>Море за дверью</strong>Он берётся за ручку двери. Камера обходит его, и в руках уже штурвал.</div></li>
@@ -196,18 +197,19 @@
 <section class="wrap feature bespoke">
 <div><div class="eyebrow">Индивидуальный фильм · от 30 000 ₽ · Приём заявок закрыт</div><h2>Ваш фильм<br/><em>с режиссёром</em></h2>
 <p>Как родители познакомились на танцах. Почему вы каждый год ездите в одно и то же место. Из разговоров, семейных архивов и важных мелочей мы создадим фильм для премьеры на вашем празднике.</p>
-<a class="primary" href="#examples">Смотреть примеры <i><svg><use href="#ar"></use></svg></i></a></div>
-<figure><img alt="Влюблённые на остановке под дождём" loading="lazy" src="demos/tram.webp"/><figcaption>Для свадьбы, юбилея, годовщины и других особых событий.</figcaption></figure></section>
+<a class="primary" href="#examples">Смотреть открытки <i><svg><use href="#ar"></use></svg></i></a></div>
+<figure><img alt="Двое смотрят салют у моря" loading="lazy" src="art/night.webp"/><figcaption>Для свадьбы, юбилея, годовщины и других особых событий.</figcaption></figure></section>
 </div>
 
 
+<div class="finale"><img alt="" height="770" loading="lazy" src="art/night.webp" width="2041"/>
 <section class="wrap" id="faq"><h2>Частые <em>вопросы</em></h2><div>
 <details><summary>Куда попадут мои фотографии?</summary><p>Фотографии, текст и запись голоса используются только в вашем браузере. Студия не получает материалы. После просмотра можно очистить данные или закрыть вкладку.</p></details>
 <details><summary>Какие снимки можно использовать?</summary><p>Выберите свои фотографии или снимки совершеннолетних людей, которые дали согласие. Для сюрприза подойдут и знакомые места, и памятные вещи.</p></details>
 <details><summary>Можно добавить свой голос?</summary><p>Да. На втором шаге выберите «Свой голос». Запишите поздравление через микрофон или добавьте аудиофайл. Примеры с дикторами можно послушать в галерее.</p></details>
 <details><summary>Как скачать или заказать ролик?</summary><p>Сейчас открыт бесплатный предпросмотр. Можно проверить монтаж, поменять музыку и посмотреть результат на своём устройстве. Скачивание MP4, заказы и оплата пока недоступны.</p></details>
 </div></section>
-</main>
+</div></main>
 <footer><div class="wrap"><a class="logo" href="#home"><svg><use href="#brand"></use></svg>Ближе</a><button data-legal="privacy">Обработка данных</button><button data-legal="rules">Условия теста</button></div></footer>
 <dialog aria-labelledby="demo-title" id="viewer"><div><button aria-label="Закрыть" class="close"><svg><use href="#x"></use></svg></button><video controls="" playsinline=""></video><div class="actionbar"><h3 id="demo-title"></h3><button class="primary" id="choose">В этом стиле <i><svg><use href="#ar"></use></svg></i></button></div></div></dialog>
 <dialog id="legal"><div><button aria-label="Закрыть" class="close"><svg><use href="#x"></use></svg></button>
