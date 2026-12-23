@@ -17,39 +17,6 @@ const eventLabel=()=>fields.event.value==='other'?fields.custom.value.trim():fie
 const resetChecks=()=>$$('#three input').forEach(c=>c.checked=false);
 let step=0,files=[],chosenTheme=false,filename=null,tape=null,micBusy=false,stopTimer,previousPlay=null;
 let cleanup=null;
-function selectTier(tier,scroll=true){
-  if(!['photo','film','clip'].includes(tier))return;
-  tabs.forEach(tab=>{
-    const node=document.getElementById(tab.getAttribute('aria-controls')),chosen=node.id===tier;
-    tab.setAttribute('aria-selected',String(chosen));tab.tabIndex=chosen?0:-1;node.hidden=!chosen;
-  });
-  if(tier!=='photo')stopPreviews();
-  if(scroll)go($('#plans'));
-}
-const tabs=$$('[role=tab]');
-function openHash(scroll=true){
-  const id=location.hash.slice(1);
-  if(id==='make'){
-    selectTier('photo',false);if(scroll)go($('#make'));
-  }else selectTier(id||'photo',scroll&&!!id);
-}
-tabs.forEach((tab,i)=>{
-  tab.onclick=()=>{
-    const id=tab.getAttribute('aria-controls');
-    if(location.hash!=='#'+id)history.pushState(null,'','#'+id);
-    selectTier(id);
-  };
-  tab.onkeydown=e=>{
-    if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;
-    e.preventDefault();
-    const next=tabs[e.key==='Home'?0:e.key==='End'?2:(i+(e.key==='ArrowRight'?1:2))%3];
-    next.focus({preventScroll:true});next.click();
-  };
-});
-addEventListener('hashchange',()=>openHash());
-openHash(false);
-if(location.hash)addEventListener('load',()=>openHash());
-
 function update(){
   illustrateCard();
   const [lo,hi]=caps(),n=files.length,own=fields.sound.value==='own';
@@ -69,7 +36,7 @@ function update(){
 }
 function show(i){
   stopPreviews();step=i;error('');
-  $$('.step').forEach((s,j)=>s.hidden=i!==j);
+  $$('#order .step').forEach((s,j)=>s.hidden=i!==j);
   $$('#steps li').forEach((s,j)=>s.classList.toggle('on',i===j));
   $('#back').hidden=!i;update();
   if(i===2){
@@ -88,8 +55,8 @@ function watchExample(button){
   const film=viewer.querySelector('video');
   viewer.querySelector('h3').textContent=title;
   $('#choose').firstChild.nodeValue=key?'Выбрать сюжет ':'В этом стиле ';
-  stopPreviews();film.poster='demos/'+id.replace('-voice','')+'.webp';
-  film.src='demos/'+id+'.mp4';film.muted=!!key;film.loop=!!key;
+  stopPreviews();film.poster='/blizhe/demos/'+id.replace('-voice','')+'.webp';
+  film.src='/blizhe/demos/'+id+'.mp4';film.muted=!!key;film.loop=!!key;
   viewer.showModal();film.play().catch(()=>{});
   $('#choose').onclick=()=>{
     if(key)fields.theme.value=key;
@@ -98,8 +65,7 @@ function watchExample(button){
       fields.style.value=style;fields.event.value=event;fields.theme.value=theme;
       fields.frame.value='wide';fields.seconds.value=voice?'15':'30';
     }
-    chosenTheme=true;resetChecks();viewer.close();selectTier('photo',false);
-    history.replaceState(null,'','#make');show(0);previewScene();
+    chosenTheme=true;resetChecks();viewer.close();Blizhe.open('photo','make');show(0);previewScene();
   };
 }
 $$('[data-watch]').forEach(b=>b.onclick=()=>watchExample(b));
@@ -173,7 +139,7 @@ function configure(data){
    const label=document.createElement('label'),radio=document.createElement('input'),caption=document.createElement('span');
    radio.type='radio';radio.name='theme';radio.value=id;radio.defaultChecked=id==='cake';
    const thumb=document.createElement('img');
-   thumb.loading='lazy';thumb.alt='';thumb.src='demos/'+(id==='none'?'station':'scene-'+id)+'.webp';
+   thumb.loading='lazy';thumb.alt='';thumb.src='/blizhe/demos/'+(id==='none'?'station':'scene-'+id)+'.webp';
    caption.textContent=name;label.append(radio,thumb,caption);picker.append(label);
    radio.onchange=previewScene;
  }
@@ -181,14 +147,14 @@ function configure(data){
 function previewScene(){
  clipPreview.pause();
  if(!scene.open||fields.theme.value==='none')return;
- clipPreview.src='demos/scene-'+fields.theme.value+'.mp4';
+ clipPreview.src='/blizhe/demos/scene-'+fields.theme.value+'.mp4';
  clipPreview.play().catch(()=>{});
 }
 function illustrateCard(){
   const picture=$('.draft-print img'),caption=$('.draft-print figcaption');
   const selected=picker.querySelector('input:checked');
   if(!selected)return;
-  const url=files[0]?.url || (selected.value==='none'?'art/summer.webp':selected.nextElementSibling.src);
+  const url=files[0]?.url || (selected.value==='none'?'/blizhe/art/summer.webp':selected.nextElementSibling.src);
   if(picture.getAttribute('src')!==url)picture.src=url;
   const occasion=fields.event.value==='other'?fields.custom.value.trim():fields.event.selectedOptions[0].text;
   const greetings={birthday:'С днём рождения',jubilee:'С юбилеем',anniversary:'С годовщиной',wedding:'С днём свадьбы',newyear:'С Новым годом',thanks:'Спасибо'};
@@ -247,7 +213,7 @@ for(const [selector,key,field] of [['#musicSample','music','style']]){
  const b=$(selector),span=document.createElement('span');b.dataset.title=b.lastChild.textContent;b.lastChild.remove();span.textContent=b.dataset.title;b.append(span);
  b.onclick=()=>{
    const same=previousPlay===b;pauseSample();if(same)return;
-   recorded.pause();previousPlay=b;player.src='demos/'+key+'-'+fields[field].value+'.mp3';
+   recorded.pause();previousPlay=b;player.src='/blizhe/demos/'+key+'-'+fields[field].value+'.mp3';
    span.textContent=' Остановить';player.play().catch(()=>{pauseSample();error('Не удалось проиграть пример.')});
  };
 }
@@ -362,7 +328,7 @@ form.addEventListener('input',removeFieldError);
 form.addEventListener('reset',removeFieldError);
 function validStep(){
   removeFieldError();
-  for(const el of $$('.step')[step].querySelectorAll('input,textarea,select')){
+  for(const el of $$('#order .step')[step].querySelectorAll('input,textarea,select')){
     if(el.disabled)continue;
     if(el.required&&el.type!=='checkbox'&&!el.value.trim()){fieldError(el);return false}
     if(!el.checkValidity()){

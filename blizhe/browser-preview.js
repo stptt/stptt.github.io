@@ -78,14 +78,14 @@ window.startCardPreview = function startCardPreview(container, opts) {
   container.replaceChildren(root);
   const get = selector => root.querySelector(selector);
   const screen = get('.screen'), film = get('video'), words = get('.words');
-  const music = new Audio('demos/music-'+style+'.mp3');
+  const music = new Audio('/blizhe/demos/music-'+style+'.mp3');
   const voice = local(opts.voiceUrl) ? new Audio(opts.voiceUrl) : null;
   const tracks = voice ? [music, voice] : [music];
   const media = [...tracks,film];
   music.loop=true;
   music.volume=voice?.17:.65;
   film.muted=true;
-  if(theme) film.src='demos/scene-'+theme+'.mp4';
+  if(theme) film.src='/blizhe/demos/scene-'+theme+'.mp4';
   listen(film,'error',()=>screen.classList.remove('cut'));
 
   let time=0, epoch=0, raf=0, current=null, playing=false, closed=false, muted=false;
