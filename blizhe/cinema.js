@@ -1,81 +1,118 @@
 'use strict';
-// Иллюстрации не получают ни фотографий, ни данных заказа.
+// The background and the handwritten dedication travel together across gift pages.
 (() => {
   const hero=$('.hero'),nav=$('#nav'),toggle=$('.burger');
   const reduce=matchMedia('(prefers-reduced-motion: reduce)');
-  const skies=$$('.sky'), pause=$('#pause-art'), score=$('#score'), sound=$('#music-toggle');
+  const skies=$$('.sky'),pause=$('#pause-art'),score=$('#score'),sound=$('#music-toggle');
+  const tiles=$$('.strip button'),status=$('.scene-status'),edge=$('.turn-edge');
   const art=[
-    {word:'любимых', sample:1, track:'warm'},
-    {word:'друзей', sample:2, track:'pop'},
-    {word:'родных', sample:0, track:'cinema'},
-    {word:'двоих', sample:1, track:'warm'}
+    {word:'любимых',sample:1,track:'warm'},
+    {word:'друзей',sample:2,track:'pop'},
+    {word:'родных',sample:0,track:'cinema'},
+    {word:'двоих',sample:1,track:'warm'}
   ];
-  const interval=7000, bars=$$('.bars i');
-  let count=4,pitch=$('.pitch').dataset,index=0,paused=reduce.matches,inView=true,blocked=false,cycle,progress;
+  const interval=7000;
+  const ease='cubic-bezier(.23,1,.32,1)';
+  const ink=$('.script em'),line=$('.script .line'),heart=$('.script .lovemark path');
+  let pitch,index=-1,paused=reduce.matches,inView=true,blocked=false,hover=false;
+  let cycle,progress,end,remaining=interval;
   const icon=(button,name)=>button.querySelector('use').setAttribute('href','#'+name);
-  const control=(button,state,label,shape)=>{
+  function control(button,state,label,shape){
     button.setAttribute('aria-pressed',String(state));
     button.setAttribute('aria-label',label);
-    button.title=label;icon(button,shape);
-  };
+    button.title=label;
+    icon(button,shape);
+  }
   function updateSound(){
     const on=!score.paused;
     control(sound,on,on?'Со звуком. Выключить музыку':'Без звука. Включить музыку',on?'volume-on':'volume-off');
     sound.querySelector('span').textContent=on?'Со звуком':'Без звука';
   }
   score.volume=.45;
-  for (const event of ['play','pause','error','emptied']) score.addEventListener(event,updateSound);
+  for(const event of ['play','pause','error','emptied'])score.addEventListener(event,updateSound);
   sound.onclick=()=>{if(score.paused)score.play().catch(updateSound);else score.pause()};
+
+  // Keep one clock through menu navigation. Suspend both it and the visible progress.
+  function resetClock(){
+    clearTimeout(cycle);
+    cycle=null;
+    remaining=interval;
+    progress?.cancel();
+    progress=null;
+  }
   function sync(){
+    if(index<0)return;
     const visible=inView&&!blocked&&!document.hidden;
-    const run=visible&&!paused;
+    const run=visible&&!paused&&!hover;
     if(!visible)score.pause();
     hero.classList.toggle('still',!run);
     window.BlizheAir?.setActive(run);
-    const label=pause.querySelector('span');
-    label.hidden=count!==1;
-    label.textContent=paused?'Включить анимацию':'Остановить анимацию';
-    const what=count===1?'анимацию':'смену обложек';
-    control(pause,paused,count===1?label.textContent:(paused?'Запустить ':'Остановить ')+what,paused?'play':'pause');
-    clearTimeout(cycle);
-    progress?.cancel();
-    bars.forEach((bar,i)=>bar.classList.toggle('filled',i<index||(!run&&i===index)));
-    $('#count-art').setAttribute('aria-live',run?'off':'polite');
-    if(run&&count>1){
-      progress=bars[index].animate([{transform:'scaleX(0)'},{transform:'scaleX(1)'}],{duration:interval,fill:'forwards'});
-      cycle=setTimeout(()=>switchArt(1,true),interval);
+    control(pause,paused,paused?'Запустить смену обложек':'Остановить смену обложек',paused?'play':'pause');
+    status.setAttribute('aria-live',run?'off':'polite');
+    if(!run&&cycle){
+      clearTimeout(cycle);
+      cycle=null;
+      remaining=Math.max(0,end-performance.now());
+      progress?.pause();
+    }
+    if(run&&!cycle){
+      end=performance.now()+remaining;
+      cycle=setTimeout(()=>choose((index+1)%art.length,1,true),remaining);
+      if(!progress&&!reduce.matches){
+        progress=tiles[index].querySelector('i').animate([{transform:'scaleX(0)'},{transform:'scaleX(1)'}],{duration:interval,fill:'forwards'});
+      }else progress?.play();
     }
   }
-  function switchArt(direction,automatic=false,reset=false){
-    if(!reset&&count===1)return;
-    const audible=!score.paused;
-    const previous=skies[index];
-    index=reset?Number(pitch.scene):(index+direction+count)%count;
-    const {sample,track}=art[index],word=count===1?pitch.word:art[index].word;
-    hero.dataset.scene=index;
-    skies.forEach((sky,i)=>sky.classList.toggle('is-current',index===i));
-    // A circular opening starts at the lens, keeping the copy and controls still.
-    for(const layer of skies) for(const a of layer.getAnimations())a.cancel();
-    if(!reset&&!reduce.matches&&!paused){
-      const origin=hero.clientWidth<=780?'45% 42%':'64% 46%';
-      previous.animate([{opacity:1},{opacity:1}],{duration:850});
-      skies[index].animate([
-        {clipPath:'circle(0% at '+origin+')',opacity:.88,zIndex:1},
-        {clipPath:'circle(108% at '+origin+')',opacity:1,zIndex:1}
-      ],{duration:880,easing:'cubic-bezier(.48,.04,.22,1)'});
+
+  // Two cuts in register, like the two sides of a torn sheet of watercolour paper.
+  function cut(fromRight,finish,paper){
+    const points=[],anchor=fromRight?'0%':'100%';
+    for(let n=0;n<=96;n++){
+      const y=n/96;
+      const tooth=Math.sin(n*13.77)*.36+Math.cos(n*8.25)*.28+Math.sin(n*2.17)*.12;
+      const x=(finish?-13:113)+(y-.5)*18+tooth+(paper?1.05+.39*Math.cos(n*2.7):0);
+      points.push((fromRight?x:100-x).toFixed(2)+'% '+(y*100).toFixed(2)+'%');
     }
-    window.BlizheAir?.setScene(index===3?1:index);
-    $('#count-art').textContent=String(index+1).padStart(2,'0');
-    $('.cover [data-watch]').dataset.watch=sample;
-    const ink=$('.script em');
+    return 'polygon('+anchor+' 0%,'+points.join(',')+','+anchor+' 100%)';
+  }
+  const turns=[false,true].map(dir=>[false,true].map(paper=>[false,true].map(finish=>({
+    clipPath:cut(dir,finish,paper),opacity:1,zIndex:paper?1:2
+  }))));
+  const cancel=el=>el.getAnimations().forEach(a=>a.cancel());
+  function settle(){
+    for(const el of [...skies,edge,ink,line,heart])cancel(el);
+  }
+  function turn(previous,dir,auto){
+    const frames=turns[dir>0?1:0],duration=auto?900:610;
+    const opts={duration,easing:'cubic-bezier(.55,.04,.23,1)'};
+    previous.animate(frames[0],opts);
+    edge.animate(frames[1],opts);
+    ink.animate([{clipPath:'inset(-35% 112% -35% -14%)'},{clipPath:'inset(-35% -15% -35% -14%)'}],
+      {duration:duration*.78,easing:'cubic-bezier(.4,0,.15,1)'});
+    line.animate([{transform:'scaleX(0)'},{transform:'scaleX(1)'}],{delay:duration*.48,duration:duration*.49,easing:ease,fill:'backwards'});
+    heart.animate([{strokeDashoffset:1},{strokeDashoffset:0}],{delay:duration*.58,duration:duration*.61,easing:ease,fill:'backwards'});
+  }
+  function choose(next,dir,automatic=false,instant=false){
+    if(next===index)return;
+    resetClock();
+    const previous=skies[index];
+    if(previous)settle();
+    index=next;
+    const {sample,track,word}=art[index];
+    hero.dataset.scene=index;
+    for(let i=0;i<art.length;i++){
+      skies[i].classList.toggle('is-current',i===index);
+      tiles[i].setAttribute('aria-pressed',String(i===index));
+    }
     ink.textContent=word;
     hero.setAttribute('aria-label',pitch.lead+' '+word);
-    if(!reset&&!reduce.matches&&!paused) ink.animate([
-      {opacity:0,transform:'translateY(12px) rotate(2deg)'},
-      {opacity:1,transform:'translateY(0)'}
-    ],{duration:550,easing:'cubic-bezier(.21,.75,.23,1)'});
-    // Do not cut off a track after seven seconds while someone is listening.
-    if(!automatic||!audible){
+    status.textContent='Обложка '+(index+1)+' из '+art.length+'. Для '+word;
+    $('.cover [data-watch]').dataset.watch=sample;
+    if(previous&&!reduce.matches&&!paused&&!instant)turn(previous,dir,automatic);
+    window.BlizheAir?.setScene(index);
+    // Automatic changes never interrupt the track the visitor is listening to.
+    if(!automatic||score.paused){
+      const audible=!score.paused;
       score.src='/blizhe/demos/music-'+track+'.mp3';
       if(audible)score.play().catch(updateSound);
     }
@@ -84,32 +121,53 @@
   document.addEventListener('giftchange',({detail})=>{
     stopCard();
     pitch=detail.pitch;
-    count=detail.page==='home'?4:detail.page==='photo'?3:1;
-    $('.cover h1').firstChild.nodeValue=pitch.lead+' ';
-    $('.frames').hidden=count===1;
-    sound.hidden=count===1;
-    bars.forEach((bar,i)=>bar.hidden=i>=count);
-    $('.bars').style.setProperty('--frames',count);
-    $('.bars + span').textContent=String(count).padStart(2,'0');
-    switchArt(0,false,true);
-    if(!reduce.matches&&!paused&&detail.animate){
-      $('.pitch:not([hidden])').animate([{opacity:.45,transform:'translateY(6px)'},{opacity:1,transform:'translateY(0)'}],{duration:280,easing:'ease-out'});
+    const lead=$('.cover .lead');
+    lead.textContent=pitch.lead+' ';
+    sound.hidden=!['home','photo'].includes(detail.page);
+    if(index<0)choose(Number(pitch.scene),1,false,true);
+    else{
+      hero.setAttribute('aria-label',pitch.lead+' '+art[index].word);
+      if(detail.animate&&!reduce.matches&&!paused){
+        for(const el of [lead,$('.pitch:not([hidden])')]){
+          cancel(el);
+          el.animate([{opacity:.15,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:245,easing:ease});
+        }
+      }
     }
   });
-  pause.onclick=()=>{paused=!paused;sync()};
-  $('#prev').onclick=()=>switchArt(-1);
-  $('#next-scene').onclick=()=>switchArt(1);
+  pause.onclick=()=>{paused=!paused;if(paused)settle();sync()};
+  const step=(dir,key=false)=>choose((index+dir+art.length)%art.length,dir,false,key);
+  $('#prev').onclick=e=>step(-1,e.detail===0);
+  $('#next-scene').onclick=e=>step(1,e.detail===0);
+  tiles.forEach((tile,i)=>tile.onclick=e=>choose(i,i>index?1:-1,false,e.detail===0));
+  $('.frames').addEventListener('keydown',e=>{
+    if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key)||e.altKey||e.ctrlKey||e.metaKey)return;
+    e.preventDefault();
+    const dir=e.key==='ArrowLeft'?-1:1;
+    const next=e.key==='Home'?0:e.key==='End'?art.length-1:(index+dir+art.length)%art.length;
+    choose(next,dir,false,true);
+    tiles[index].focus({preventScroll:true});
+  });
+  hero.addEventListener('focusin',e=>{
+    if(e.target!==pause&&e.target.matches('a:focus-visible,button:focus-visible')){
+      paused=true;sync();
+    }
+  });
+  const tray=$('.frames');
+  tray.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'){hover=true;sync()}});
+  tray.addEventListener('pointerleave',()=>{hover=false;sync()});
   let swipe;
   hero.addEventListener('touchstart',e=>{
-    swipe=e.touches.length===1 && !e.target.closest('a,button,nav') ? e.touches[0] : null;
+    swipe=e.touches.length===1&&!e.target.closest('a,button,nav')?e.touches[0]:null;
   },{passive:true});
+  hero.addEventListener('touchcancel',()=>{swipe=null},{passive:true});
   hero.addEventListener('touchend',e=>{
     if(!swipe)return;
     const p=e.changedTouches[0],dx=p.clientX-swipe.clientX,dy=p.clientY-swipe.clientY;
-    if(Math.abs(dx)>52&&Math.abs(dx)>Math.abs(dy)*1.8)switchArt(dx<0?1:-1);
+    if(Math.abs(dx)>52&&Math.abs(dx)>Math.abs(dy)*1.8)step(dx<0?1:-1);
     swipe=null;
   },{passive:true});
-  reduce.addEventListener('change',e=>{paused=e.matches;sync();stopCard()});
+  reduce.addEventListener('change',e=>{paused=e.matches;settle();resetClock();sync();stopCard()});
   new IntersectionObserver(([entry])=>{inView=entry.isIntersecting;sync()}).observe(hero);
   const modal=new MutationObserver(()=>{
     blocked=!!$('dialog[open]');
@@ -118,7 +176,8 @@
   });
   $$('dialog').forEach(d=>modal.observe(d,{attributes:true,attributeFilter:['open']}));
   document.addEventListener('visibilitychange',()=>{if(document.hidden)stopCard();sync()});
-  updateSound();sync();
+  updateSound();
+
 
   function menu(open){
     toggle.setAttribute('aria-expanded',String(open));
@@ -216,16 +275,47 @@
     });
     edges();
   });
+  // The print on top moves to the back of the pile. One tap, one memory.
+  const prints=$('.prints'),photos=$$('.prints .print');
+  const captions=['Каждое лето мы ехали к морю.','И первым делом звонили маме.','А зимой все собирались у папы.'];
+  let top=0;
+  function stack(){
+    photos.forEach((photo,i)=>{
+      const place=(i-top+photos.length)%photos.length;
+      photo.dataset.place=place;
+      photo.setAttribute('aria-hidden',String(place!==0));
+    });
+    $('#snapshot').textContent=captions[top];
+  }
+  stack();
+  prints.onclick=e=>{
+    const outgoing=photos[top];
+    photos.forEach(cancel);
+    top=(top+1)%photos.length;
+    stack();
+    if(!e.detail||reduce.matches||paused)return;
+    outgoing.animate([
+      {zIndex:4,opacity:1,transform:'translateX(0) rotate(0)'},
+      {zIndex:4,opacity:0,transform:'translateX(-12%) rotate(-7deg)'}
+    ],{duration:260,easing:ease});
+    photos[top].animate([{transform:'rotate(-6deg) translateY(3%)'},{transform:'none'}],{duration:370,easing:ease});
+  };
+
+
   // Reveal once; form controls and all content remain visible when JS is disabled.
   const reveal=new IntersectionObserver(items=>{
     for(const item of items)if(item.isIntersecting){
       const el=item.target;
       if(!reduce.matches&&el.getBoundingClientRect().top>0){
         el.classList.add('entered');
-        el.addEventListener('animationend',e=>{if(e.target===el)el.classList.remove('entered')},{once:true});
+        el.addEventListener('animationend',function end(e){
+          if(e.target!==el||e.pseudoElement)return;
+          el.classList.remove('entered');
+          el.removeEventListener('animationend',end);
+        });
       }
       reveal.unobserve(el);
     }
   },{rootMargin:'0px 0px -3%'});
-  $$('.sectionhead,#gifts .cards button,.making,.pricing h2,.formats,#faq').forEach(el=>reveal.observe(el));
+  $$('.sectionhead,#gifts .cards button,.making,.pricing h2,.formats,#clip-form,#faq').forEach(el=>reveal.observe(el));
 })();

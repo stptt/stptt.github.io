@@ -1,4 +1,4 @@
-// Atmosphere for the three covers. All distances are in CSS pixels.
+// Atmosphere for the four covers. All distances are in CSS pixels.
 (() => {
   const canvas = document.getElementById('air');
   const ctx = canvas?.getContext('2d');
@@ -136,10 +136,50 @@
     }
   }
 
+  // A small constellation in the empty sky beside the headphones.
+  function starlight(){
+    const mobile=width<=780;
+    ctx.save();
+    ctx.fillStyle='#ffe5a2';
+    for(let n=0;n<18;n++){
+      const {x,y,z,a}=specks[n];
+      const px=width*(mobile ? .01+.25*x:.35+.22*x);
+      const py=height*(mobile ? .18+.42*y:.14+.62*y);
+      const u=.5+.5*sin(t*1.7+a);
+      const r=(2.5+7*z)*scale*(.67+.4*u);
+      ctx.globalAlpha=.22+.75*u*u;
+      ctx.beginPath();
+      ctx.moveTo(px-r,py);
+      ctx.quadraticCurveTo(px,py,px,py-1.35*r);
+      ctx.quadraticCurveTo(px,py,px+r,py);
+      ctx.quadraticCurveTo(px,py,px,py+1.35*r);
+      ctx.quadraticCurveTo(px,py,px-r,py);
+      ctx.fill();
+    }
+    const v=phase(t/5.5);
+    if(v<.23){
+      const u=v/.23,span=width*(mobile ? .17:.10);
+      const x=width*(mobile ? .35:.56)-span*u*1.8;
+      const y=height*.17+span*.82*u;
+      const tail=ctx.createLinearGradient(x,y,x+span,y-span*.45);
+      tail.addColorStop(0,'#fffbe1');
+      tail.addColorStop(.3,'#ffdfa1');
+      tail.addColorStop(1,'#ffdfa100');
+      ctx.globalAlpha=fade(u)*.9;
+      ctx.strokeStyle=tail;
+      ctx.lineWidth=1.7*scale;
+      ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+span,y-span*.45);ctx.stroke();
+      ctx.beginPath();ctx.arc(x,y,2.5*scale,0,tau);ctx.fill();
+    }
+    ctx.restore();
+  }
+
+
   function draw() {
     if (!width || !height) return;
     ctx.clearRect(0, 0, width, height);
     if (scene === 0) summer();
+    else if (scene === 3) starlight();
     else particles(scene === 2);
     ctx.globalAlpha = 1;
   }
@@ -174,7 +214,7 @@
     }
   }
   function setScene(index) {
-    if (index === scene || ![0, 1, 2].includes(index)) return;
+    if (index === scene || ![0, 1, 2, 3].includes(index)) return;
     scene = index;
     draw();
   }

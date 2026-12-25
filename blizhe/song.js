@@ -26,7 +26,20 @@
     group.forEach(button => button.setAttribute('aria-pressed', String(button === current)));
   }
 
-  cards.forEach((card, index) => card.addEventListener('click', () => {
+  const motion=matchMedia('(prefers-reduced-motion: reduce)');
+  cards.forEach((card, index) => card.addEventListener('click', event => {
+    if(active===ideas[index])return;
+    if(event.detail&&!motion.matches){
+      const record=find('.vinyl'),artwork=find('#artwork');
+      for(const el of [record,artwork])el.getAnimations().forEach(a=>a.cancel());
+      record.animate([
+        {transform:'translateX(0) rotate(0)'},
+        {transform:'translateX(8%) rotate(37deg)',offset:.4},
+        {transform:'translateX(0) rotate(80deg)'}
+      ],{duration:550,easing:'cubic-bezier(.24,.65,.22,1)'});
+      artwork.animate([{opacity:.4,transform:'translateY(2%)'},{opacity:1,transform:'none'}],
+        {duration:280,easing:'ease-out'});
+    }
     active = ideas[index];
     select(cards, card);
     find('#album').dataset.disk = active.disk;

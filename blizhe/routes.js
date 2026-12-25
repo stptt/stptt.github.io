@@ -37,7 +37,7 @@
       const skip=$('.skip');
       skip.href='#'+({home:'plans',photo:'make',clip:'clip-form',film:'film',song:'album'})[page];
       skip.textContent=page==='home'?'К выбору подарка':'К содержанию';
-      document.dispatchEvent(new CustomEvent('giftchange',{detail:{page,pitch,animate:!first}}));
+      document.dispatchEvent(new CustomEvent('giftchange',{detail:{page,pitch,animate:!first&&!document.activeElement.matches(':focus-visible')}}));
     }
     if(['home','photo'].includes(page)&&(changed||!id||['examples','animations','gifts'].includes(id))){
       document.dispatchEvent(new CustomEvent('examplechange',{detail:id==='animations'?'animations':'gifts'}));

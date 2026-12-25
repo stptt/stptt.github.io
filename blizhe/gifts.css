@@ -4,18 +4,10 @@
 [tabindex="-1"]:focus{outline:none}
 #nav [aria-current=page]{color:var(--gold)}
 #nav [aria-current=page]:after{transform:scaleX(1)}
-body[data-page=home] .cover h1{font-size:clamp(62px,6.64vw,139px)}
-body[data-page=home] .hero .lovemark{left:87%;top:1.15em}
-body[data-page=home] .hero:is([data-scene="1"],[data-scene="2"],[data-scene="3"]) .lovemark{left:69%}
 .hero[data-scene="3"]{--sea:#0a275e}
-.hero[data-scene="3"] .line{display:block}
-.hero[data-scene="3"] .script{transform:rotate(-4.6deg) skewX(-6deg);margin:-.1em 0 0 -.018em}
 .sky:nth-child(4) img{object-position:56% 46%}
-.bars{background-size:calc((100% + 3px)/var(--frames,4)) 100%}
 .atmosphere{margin-left:auto}
 .hero .cover a.light{flex-direction:row-reverse}
-.base .atmosphere #pause-art:has(span:not([hidden])){display:flex;align-items:center;gap:8px;width:auto;padding:0 15px;border-radius:28px}
-#pause-art span{font:inherit;padding:0;border:0}
 .cover a.light svg{fill:none;stroke:currentColor;stroke-width:2;margin:0}
 .cover .actions>*{white-space:nowrap}
 .guide li a{color:var(--gold);text-decoration:underline;text-underline-offset:3px}
@@ -47,12 +39,7 @@ body[data-page=home] .hero:is([data-scene="1"],[data-scene="2"],[data-scene="3"]
  #nav[aria-label]{gap:0}
  #nav [aria-current=page]{color:var(--blue)}
  .sky:nth-child(4) img{object-position:85% center}
- body[data-page=home] .cover h1{font-size:clamp(43px,13.5vw,81px)}
- body[data-page=song] .cover h1{font-size:clamp(47px,15.4vw,86px)}
  .hero .cover a.light{flex-direction:row}
- .atmosphere:has(#music-toggle[hidden]){margin-inline:auto}
- .base .atmosphere #pause-art:has(span:not([hidden])){background:transparent;border-color:transparent;height:40px}
- .base .atmosphere #pause-art:has(span:not([hidden])):hover{color:var(--gold)}
  .cover a.light i{display:none}
  .cover a.light{min-height:44px;padding:0 4px;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}
  .formats{gap:11px}

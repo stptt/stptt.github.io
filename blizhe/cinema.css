@@ -61,16 +61,12 @@ h3{font-size:clamp(27px,2.2vw,42px);letter-spacing:-.04em}
 .light svg{margin-left:2px;width:1.14em}
 .light:hover i{color:var(--blue);background:white;transform:scale(1.1)}
 .base{padding-bottom:clamp(36px,3vw,65px);justify-content:space-between;position:relative;align-items:center}
-.frames,.atmosphere,.music-toggle,.bars{display:flex;align-items:center;gap:.66em}
+.frames,.atmosphere,.music-toggle{display:flex;align-items:center;gap:.66em}
 .frames,.atmosphere{font-size:clamp(13px,1vw,19px);font-weight:550;font-variant-numeric:tabular-nums}
 .disc,.base .disc{display:grid;place-items:center;gap:0;border-radius:50%;height:3.03em;width:3.03em;border:1px solid #ffffffba;background:#00246447;color:white}
 .disc svg{width:1.42em;height:1.42em}
 #prev svg,.reel-controls button:first-of-type svg{transform:rotate(180deg)}
 .disc:hover{transform:translateY(-2px);background:white;color:var(--ink)}
-.frames #count-art{margin-left:.74em}
-.bars{width:6em;gap:3px;position:relative;height:3px;background:linear-gradient(to right,#ffffff60 calc(100% - 3px),transparent 0) left / calc((100% + 3px)/3) 100%}
-.bars i{background:#fff;height:100%;flex:1;transform:scaleX(0);transform-origin:left}
-.bars i.filled{transform:scaleX(1)}
 .base .music-toggle{gap:8px;background:#1123418f;min-height:3.03em;border:1px solid #ffffff6b;border-radius:50px;padding:0 1.15em}
 .base .music-toggle span{display:block;padding:0;border:0;font-size:inherit}
 .music-toggle:hover{background:#0e254fcb}
@@ -122,15 +118,15 @@ h3{font-size:clamp(27px,2.2vw,42px);letter-spacing:-.04em}
  .cover .primary i{width:33px;height:33px}.cover .primary svg{width:19px}
  .cover .light{font-size:13px;gap:8px}.cover .light i{width:33px;height:33px}
  .base{padding-bottom:36px}.base button{display:grid}.base .music-toggle{display:flex;padding:0;width:38px;height:38px;justify-content:center}.base .music-toggle span{display:none}
- .frames,.atmosphere{font-size:12px;gap:9px}.bars{width:55px}.disc{width:38px;height:38px}
- .frames #count-art{margin-left:2px}.music-toggle svg,#pause-art svg{width:18px;height:18px}
+ .frames,.atmosphere{font-size:12px;gap:9px}.disc{width:38px;height:38px}
+ .music-toggle svg,#pause-art svg{width:18px;height:18px}
  .atmosphere #pause-art,.atmosphere .music-toggle,.frames .disc{background:#ffffff12;border-color:#ffffff84;color:white}
 }
 @media(max-width:385px){
  .hero .wrap{width:91%}.mast{gap:7px}.mast .logo{font-size:24px}.mast .top{padding:10px 13px;font-size:12px}
  .cover .actions{gap:12px}.cover .primary{font-size:13px;padding-left:13px;gap:7px}.cover .light{font-size:12px;gap:6px}
  .cover p{font-size:14px}.cover p br{display:none}
- .frames,.atmosphere{gap:6px}.bars{width:40px}
+ .frames,.atmosphere{gap:6px}
 }
 @media(max-width:355px){.cover .primary i{display:none}.cover .primary{padding:13px 15px;min-height:46px}.cover .actions{gap:16px}}
 /* Витрина */
@@ -301,11 +297,6 @@ footer button:hover{color:var(--gold)}
  .cover .light i{width:30px;height:30px}
 }
 
-.hero:not([data-scene="0"]) .line{display:none}
-.hero:not([data-scene="0"]) .script{transform:rotate(-4deg) skewX(-5deg) translateY(-.065em);margin-left:.05em}
-.hero[data-scene="2"] .lovemark{left:89%;top:1.05em}
-.hero[data-scene="1"] .script{transform:rotate(-3deg) skewX(-5deg) translateY(.048em) scale(.946);transform-origin:0 50%}
-.hero[data-scene="1"] .lovemark{left:78%;top:1em}
 .frames .disc:hover{color:#132b51;background:#fff}
 #themes video{position:absolute;pointer-events:none;top:0;left:0;width:100%;aspect-ratio:1.62;object-fit:cover;border-radius:14px;opacity:0;transition:opacity .2s}
 #themes .previewing video{opacity:1}
@@ -379,10 +370,6 @@ footer button:hover{color:var(--gold)}
 .pricing [role=tab]:focus-visible{outline-offset:9px}
 #clip .screenplay{background:linear-gradient(90deg,#0c2145 8%,#122443da 70%,#1029509e),url('demos/scene-coast.webp') 50% / cover}
 #clip h2 em,#film h2 em{font-size:.84em;line-height:1.5}
-#film .feature img{object-position:6% 50%}
-#film .feature figure{transform:rotate(2deg);padding:12px;background:#fff;box-shadow:0 12px 28px #1527451f}
-#film .feature img{border-radius:4px}
-#film .feature figcaption{padding:2px 6px 7px;font-size:15px}
 /* Маленький отпечаток рядом с полями */
 #make .surface{box-shadow:0 16px 45px #1c33560d,0 2px 4px #5b3d0d08;border:1px solid #eadfcb;border-radius:22px}
 #make .builder{grid-template-columns:32% minmax(0,1fr);gap:6%}
