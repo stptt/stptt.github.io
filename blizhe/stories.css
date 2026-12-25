@@ -78,7 +78,7 @@ body[data-page=photo] .lead{font-size:.593em;height:1.68634em;line-height:1.8;le
  .hero .sky[data-art] img{object-position:var(--portrait,89%) center}
  [data-art=summer]{--portrait:81%}
  [data-art=home-love]{--portrait:84%}
- [data-art=photo-love]{--portrait:82%}
+ [data-art=photo-love]{--portrait:79%}
  [data-art=winter]{--portrait:81%}
  [data-art=listen]{--portrait:85%}
  [data-art=dusk]{--portrait:91%}

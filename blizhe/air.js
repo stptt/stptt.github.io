@@ -1,4 +1,4 @@
-// Atmosphere for the four covers. All distances are in CSS pixels.
+// Four atmospheric effects shared by the cover illustrations.
 (() => {
   const canvas = document.getElementById('air');
   const ctx = canvas?.getContext('2d');
@@ -91,10 +91,12 @@
     [.44, .22, .73, .28, 18, .91, 7]
   ];
   function summer() {
+    const mobile = width <= 780;
     for (const [duration, offset, y, span] of flights) {
       const u = phase(t/duration + offset), clock = t + offset * 19 + 1.4;
       ctx.globalAlpha = fade(u);
-      gull(width*(width<=780 ? .01 + .2*u : .41 + .12*u), height*(y + .03*sin(tau*u + offset*8)),
+      // Keep the flock above the long desktop title and the painted seagulls.
+      gull(width*(mobile ? .01 + .2*u : .47 + .07*u), height*(y - (mobile ? 0 : .075) + .03*sin(tau*u + offset*8)),
         span*scale, clock);
     }
     for (const [x, dx, y, dy, radius, offset, duration] of breeze) {

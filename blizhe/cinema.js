@@ -28,6 +28,7 @@
     outgoing=null;
   }
   function loadCovers(keys,animate){
+    const filenames=pitch.coverFiles?.split(' ');
     const current=skies[index];
     const old=current?.querySelector('img');
     if(current)settle();
@@ -43,7 +44,7 @@
     for(let offset=0;offset<skies.length;offset++){
       const i=(active+offset)%skies.length;
       const img=skies[i].querySelector('img'),thumb=tiles[i].querySelector('img');
-      const url=new URL(keys[i]+'.webp',artPath).href;
+      const url=new URL(filenames?.[i]||keys[i]+'.webp',artPath).href;
       skies[i].dataset.art=keys[i];
       img.fetchPriority=i===active?'high':'low';
       if(img.src!==url)img.src=url;
