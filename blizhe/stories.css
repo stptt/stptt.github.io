@@ -1,16 +1,23 @@
 /* The dedication stays at the same baseline while the product changes. */
 .hero{touch-action:pan-y pinch-zoom}
 .hero .turn-edge{position:absolute;inset:0;opacity:0;background:var(--paper)}
+.panorama .outgoing{position:absolute;inset:0;height:100%;object-fit:cover;max-width:none;z-index:2;pointer-events:none}
+.sky:not([data-art=summer]) .glare{display:none}
+.hero[data-art=listen]{--sea:#0a275e}
+.hero[data-art=clip-love]{--sea:#322562}
+.hero[data-art=song-friends],.hero[data-art=film-friends]{--sea:#502452}
+.hero[data-art=clip-friends]{--sea:#551858}
+.hero[data-art$="-family"]{--sea:#0d244e}
 .panorama:after{z-index:3}
 #air{z-index:4}
 .cover h1{font-size:clamp(62px,7.05vw,137px)}
 .cover h1 .lead{display:block;height:1em;line-height:.97;white-space:nowrap}
-body:is([data-page=home],[data-page=photo]) .lead{font-size:.88em;height:1.1364em;line-height:1.11}
+body[data-page=home] .lead{font-size:.88em;height:1.1364em;line-height:1.11}
+body[data-page=photo] .lead{font-size:.593em;height:1.68634em;line-height:1.8;letter-spacing:-.049em}
 .cover .script{margin-top:-.035em;margin-left:0}
 .cover .script .lovemark{left:calc(100% + .16em);top:.31em;width:.6em;height:.59em;transform:rotate(13deg)}
 .hero[data-scene="2"] .script .line{width:55%;left:41%;bottom:-.17em}
 .hero[data-scene="1"] .script .line{width:38%;left:62%;bottom:-.14em}
-.hero[data-scene="3"] .script .line{width:71%;left:24%;bottom:-.19em}
 .ink-link:focus-visible,.hero :is(a,button):focus-visible{outline:3px solid #ffe498;outline-offset:4px}
 .hero .pitch{position:relative;padding-bottom:clamp(27px,2.3vw,40px)}
 .pitch .demo-note{position:absolute;left:0;bottom:0;line-height:1.3;margin:0}
@@ -18,17 +25,32 @@ body:is([data-page=home],[data-page=photo]) .lead{font-size:.88em;height:1.1364e
 .hero .cover p{margin-top:clamp(36px,3.15vw,58px);line-height:1.4}
 .hero .cover .actions{margin-top:clamp(22px,2.14vw,40px)}
 @media(min-width:781px){
+ .sky[data-art$="-friends"]:after{background:linear-gradient(90deg,#29134485 0%,#31174366 38%,transparent 57%)}
+ .sky[data-art=film-friends]:after{background:linear-gradient(90deg,#0c1947a3 0%,#19224e8a 39%,transparent 54%)}
+ .hero .sky[data-art=photo-love] img{width:108%;max-width:none;object-position:40% center}
+ .hero .sky[data-art=photo-friends] img{width:104%;max-width:none}
  .hero .cover .primary,.hero .cover .light{height:clamp(56px,4.4vw,84px);min-height:0}
- .hero .sky:nth-child(3) img{width:111%}
+ .hero .sky[data-art=winter] img{width:111%}
  .sky:nth-child(3):after{position:absolute;inset:0;content:'';background:linear-gradient(90deg,#071a4029 12%,transparent 55%)}
 }
-@media(min-width:781px) and (max-width:990px){
- .hero .cover h1{font-size:7.1vw}
- .hero .sky:nth-child(4) img{object-position:37% center}
- .hero .sky:nth-child(2) img{object-position:40% center}
- .hero .cover .primary,.hero .cover .light{height:50px;font-size:14px}
- .hero .cover .actions{gap:12px}
+@media(min-width:781px) and (max-width:1199px){
+ .hero{min-height:clamp(490px,58.5vw,636px)}
+ .hero .sky[data-art] img{object-position:68% center;width:100%}
+ .hero .sky[data-art=photo-love] img{object-position:39% center;width:103%}
+ .hero .sky[data-art=winter] img{object-position:46% center}
+ .hero .sky[data-art=film-friends] img{object-position:84% center}
+ .hero .panorama:after{background:linear-gradient(#03193966,transparent 21%,transparent 74%,#00102e94),linear-gradient(90deg,#06173580,#071c4659 39%,transparent 62%)}
 }
+@media(min-width:781px) and (max-width:990px){
+ .hero .cover{padding-block:22px 18px}
+ .hero .cover p{margin-top:29px}
+ .hero .cover h1{font-size:7.1vw}
+ .hero .cover .primary,.hero .cover .light{height:50px;font-size:14px}
+ .hero .cover .actions{gap:12px;margin-top:18px}
+ .hero .cover .light i{display:none}
+ .hero .cover .light{padding-inline:13px}
+}
+.examples .sectionhead h2{max-width:calc(100% - 1em)}
 .base{position:relative;z-index:1}
 .frames,.frames .strip{display:flex;align-items:center;gap:clamp(9px,.8vw,16px)}
 .base .disc,.base .music-toggle{min-height:44px;min-width:44px}
@@ -48,7 +70,23 @@ body:is([data-page=home],[data-page=photo]) .lead{font-size:.88em;height:1.1364e
  .strip button:hover:after{background:transparent}
 }
 @media(max-width:780px){
- .hero .cover{padding:calc(var(--art)*.67 - 62px) 0 21px}
+ .examples .sectionhead h2{font-size:clamp(24px,7.55vw,42px)}
+ #make .builder h2 em{display:block;width:fit-content}
+ #make .builder h2{font-size:clamp(26px,7.4vw,37px)}
+ .hero .panorama:after{background:linear-gradient(180deg,#061a4970,transparent 23%,transparent 54%,color-mix(in srgb,var(--sea),transparent 32%) 79%,var(--sea) 100%)}
+ .hero .cover{padding:calc(var(--art)*.775 - 62px) 0 21px}
+ .hero .sky[data-art] img{object-position:var(--portrait,89%) center}
+ [data-art=summer]{--portrait:81%}
+ [data-art=home-love]{--portrait:84%}
+ [data-art=photo-love]{--portrait:82%}
+ [data-art=winter]{--portrait:81%}
+ [data-art=listen]{--portrait:85%}
+ [data-art=dusk]{--portrait:91%}
+ [data-art=photo-family]{--portrait:95%}
+ [data-art=film-family],[data-art=song-friends]{--portrait:93%}
+ [data-art=film-friends]{--portrait:85%}
+ [data-art=clip-family]{--portrait:87%}
+ [data-art=song-family]{--portrait:88%}
  .hero .cover h1{font-size:clamp(48px,15vw,88px);left:0}
  .hero .cover .script{margin-inline:auto;left:-.24em}
  .hero .script .lovemark{width:.51em;height:.51em;top:.34em}
@@ -60,7 +98,7 @@ body:is([data-page=home],[data-page=photo]) .lead{font-size:.88em;height:1.1364e
  .hero .cover .actions{margin-top:20px}
  .hero .cover .primary{min-height:50px}
  .hero .base{padding-bottom:35px}
- .hero .base .strip button{width:clamp(44px,13.5vw,67px);height:44px;border-radius:8px}
+ .hero .base .strip button{width:clamp(50px,17vw,72px);height:44px;border-radius:8px}
  .base .atmosphere{gap:8px}
  .hero .frames,.frames .strip{gap:8px}
  .mast nav a:focus-visible{outline-color:var(--blue)}
@@ -70,7 +108,7 @@ body:is([data-page=home],[data-page=photo]) .lead{font-size:.88em;height:1.1364e
  .base .frames .disc{display:none}
 }
 @media(max-width:374px){
- .hero .base .strip button{width:44px}
+ .hero .base .strip button{width:16vw}
  .frames .strip{gap:6px}
  .hero .base .atmosphere{gap:5px}
  .hero .base{width:93%}

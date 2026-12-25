@@ -32,7 +32,7 @@ function update(){
   scene.hidden=fields.theme.value==='none';
   if(scene.hidden)scene.open=false;
   $('#cutHint').textContent=scene.hidden?'В кадре только фотографии и титры.':'Нажмите на миниатюру, чтобы увидеть фрагмент сюжета.';
-  $('#next span').textContent=['Далее','Проверить','Посмотреть открытку'][step];
+  $('#next span').textContent=['Далее','Проверить','Посмотреть видеооткрытку'][step];
 }
 function show(i){
   stopPreviews();step=i;error('');
@@ -165,7 +165,7 @@ function illustrateCard(){
   const fit=$('#fit');
   fit.hidden=files.filter(f=>tall?f.aspect>1.32:f.aspect<.76).length<=files.length/2;
   if(!fit.hidden){
-    fit.querySelector('span').textContent=tall?'На широком экране эти фото займут больше места.':'В вертикальной открытке эти фото будут крупнее.';
+    fit.querySelector('span').textContent=tall?'На широком экране эти фото займут больше места.':'В вертикальной видеооткрытке эти фото будут крупнее.';
     fit.querySelector('button').textContent=tall?'Сменить на 16:9':'Сменить на 9:16';
   }
   const list=[...picker.children],more=$('#more-stories');

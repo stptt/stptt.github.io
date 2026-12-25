@@ -1,5 +1,5 @@
 'use strict';
-// The background and the handwritten dedication travel together across gift pages.
+// Each page has its own triptych. The person being celebrated stays selected across pages.
 (() => {
   const hero=$('.hero'),nav=$('#nav'),toggle=$('.burger');
   const reduce=matchMedia('(prefers-reduced-motion: reduce)');
@@ -8,10 +8,57 @@
   const art=[
     {word:'любимых',sample:1,track:'warm'},
     {word:'друзей',sample:2,track:'pop'},
-    {word:'родных',sample:0,track:'cinema'},
-    {word:'двоих',sample:1,track:'warm'}
+    {word:'родных',sample:0,track:'cinema'}
   ];
+  const artPath=new URL('./art/',document.currentScript.src);
   const interval=7000;
+  let outgoing=null;
+  function atmosphere(){
+    const key=skies[index].dataset.art;
+    hero.dataset.art=key;
+    // Light, birds and snow follow the illustration, not the order in the carousel.
+    const scene=key==='listen'||key==='clip-love'?3:
+      ['home-love','photo-love','summer'].includes(key)?0:
+      key==='winter'||key==='clip-family'?2:1;
+    window.BlizheAir?.setScene(scene);
+  }
+  function clearOutgoing(){
+    if(!outgoing)return;
+    outgoing.remove();
+    outgoing=null;
+  }
+  function loadCovers(keys,animate){
+    const current=skies[index];
+    const old=current?.querySelector('img');
+    if(current)settle();
+    if(animate&&old?.naturalWidth&&inView){
+      // Hold the last decoded frame across the network request, even on a slow link.
+      outgoing=old.cloneNode();
+      outgoing.className='outgoing';
+      outgoing.style.objectPosition=getComputedStyle(old).objectPosition;
+      outgoing.style.width=getComputedStyle(old).width;
+      edge.before(outgoing);
+    }
+    const active=index<0?Number(pitch.scene):index;
+    for(let offset=0;offset<skies.length;offset++){
+      const i=(active+offset)%skies.length;
+      const img=skies[i].querySelector('img'),thumb=tiles[i].querySelector('img');
+      const url=new URL(keys[i]+'.webp',artPath).href;
+      skies[i].dataset.art=keys[i];
+      img.fetchPriority=i===active?'high':'low';
+      if(img.src!==url)img.src=url;
+      if(thumb.src!==url)thumb.src=url;
+    }
+    if(!outgoing)return;
+    const layer=outgoing;
+    const cleanup=()=>{if(layer===outgoing)clearOutgoing()};
+    current.querySelector('img').decode().then(()=>{
+      if(layer!==outgoing)return;
+      if(reduce.matches||paused||!inView){cleanup();return}
+      const flip=peel(layer,1,565);
+      flip.finished.then(cleanup,cleanup);
+    },cleanup);
+  }
   const ease='cubic-bezier(.23,1,.32,1)';
   const ink=$('.script em'),line=$('.script .line'),heart=$('.script .lovemark path');
   let pitch,index=-1,paused=reduce.matches,inView=true,blocked=false,hover=false;
@@ -80,13 +127,18 @@
   }))));
   const cancel=el=>el.getAnimations().forEach(a=>a.cancel());
   function settle(){
+    clearOutgoing();
     for(const el of [...skies,edge,ink,line,heart])cancel(el);
   }
-  function turn(previous,dir,auto){
-    const frames=turns[dir>0?1:0],duration=auto?900:610;
+  function peel(previous,dir,duration){
+    const frames=turns[dir>0?1:0];
     const opts={duration,easing:'cubic-bezier(.55,.04,.23,1)'};
-    previous.animate(frames[0],opts);
     edge.animate(frames[1],opts);
+    return previous.animate(frames[0],opts);
+  }
+  function turn(previous,dir,auto){
+    const duration=auto?900:610;
+    peel(previous,dir,duration);
     ink.animate([{clipPath:'inset(-35% 112% -35% -14%)'},{clipPath:'inset(-35% -15% -35% -14%)'}],
       {duration:duration*.78,easing:'cubic-bezier(.4,0,.15,1)'});
     line.animate([{transform:'scaleX(0)'},{transform:'scaleX(1)'}],{delay:duration*.48,duration:duration*.49,easing:ease,fill:'backwards'});
@@ -109,7 +161,7 @@
     status.textContent='Обложка '+(index+1)+' из '+art.length+'. Для '+word;
     $('.cover [data-watch]').dataset.watch=sample;
     if(previous&&!reduce.matches&&!paused&&!instant)turn(previous,dir,automatic);
-    window.BlizheAir?.setScene(index);
+    atmosphere();
     // Automatic changes never interrupt the track the visitor is listening to.
     if(!automatic||score.paused){
       const audible=!score.paused;
@@ -124,10 +176,15 @@
     const lead=$('.cover .lead');
     lead.textContent=pitch.lead+' ';
     sound.hidden=!['home','photo'].includes(detail.page);
+    const animate=detail.animate&&!reduce.matches&&!paused;
+    loadCovers(pitch.covers.split(' '),animate);
     if(index<0)choose(Number(pitch.scene),1,false,true);
     else{
       hero.setAttribute('aria-label',pitch.lead+' '+art[index].word);
-      if(detail.animate&&!reduce.matches&&!paused){
+      atmosphere();
+      resetClock();
+      sync();
+      if(animate){
         for(const el of [lead,$('.pitch:not([hidden])')]){
           cancel(el);
           el.animate([{opacity:.15,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:245,easing:ease});

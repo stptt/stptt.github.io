@@ -279,7 +279,7 @@ footer button:hover{color:var(--gold)}
  .cover .light:hover{background:#102f66cc}
  .cover .actions{gap:1.1vw}
  .hero[data-scene="1"] .cover .light{background:#45193e90}
- .hero .sky:nth-child(3) img{width:108%;max-width:none}
+ .hero .sky[data-art=winter] img{max-width:none}
 }
 @media(max-width:990px) and (min-width:781px){
  .sky img{object-position:48% center}.sky:nth-child(2) img,.hero .sky:nth-child(3) img{object-position:32% center}

@@ -4,7 +4,7 @@
 window.startCardPreview = function startCardPreview(container, opts) {
   const local = url => typeof url === 'string' && url.startsWith('blob:');
   const photos = opts.photos.filter(local);
-  if (!photos.length) throw new Error('Выберите фотографии для открытки.');
+  if (!photos.length) throw new Error('Выберите фотографии для видеооткрытки.');
   const seconds = [15,30,60].includes(Number(opts.seconds)) ? Number(opts.seconds) : 15;
   const tall = opts.frame === 'tall';
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
